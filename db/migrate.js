@@ -1,5 +1,30 @@
+const fs = require('fs');
+const path = require('path');
+const { withTransaction, closePool } = require('../server/db');
+
 /**
- * Database migration runner placeholder (Phase 0).
- * Full PostgreSQL schema and migration execution will be implemented in Phase 1.
+ * Execute db/schema.sql against the configured PostgreSQL database.
  */
-console.log('Migration script ready. Database schema will be added in Phase 1.');
+async function runMigrations() {
+  const schemaPath = path.join(__dirname, 'schema.sql');
+  const sql = fs.readFileSync(schemaPath, 'utf8');
+
+  await withTransaction(async (client) => {
+    await client.query(sql);
+  });
+}
+
+if (require.main === module) {
+  runMigrations()
+    .then(async () => {
+      console.log('Database migration completed successfully.');
+      await closePool();
+    })
+    .catch(async (err) => {
+      console.error('Database migration failed:', err.message);
+      await closePool();
+      process.exit(1);
+    });
+}
+
+module.exports = { runMigrations };

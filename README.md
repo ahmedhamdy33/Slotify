@@ -7,7 +7,7 @@ Sports-court booking web platform for Greater Cairo, built as a university Softw
 ## Tech Stack
 
 - **Backend:** Node.js, Express
-- **Database:** PostgreSQL (`btree_gist` extension)
+- **Database:** PostgreSQL (`btree_gist` extension, SSL supported for Neon)
 - **Frontend:** Plain HTML, CSS, and vanilla JavaScript (bilingual Arabic RTL / English LTR)
 - **Testing:** Node.js built-in test runner (`node:test`) with `supertest`
 - **Email:** Nodemailer over SMTP (prints to console in development when SMTP env vars are unset)
@@ -20,7 +20,7 @@ Slotify/
 ├── docs/
 │   └── diagrams/    # SRS design diagrams (read-only)
 ├── public/          # Static frontend pages, stylesheets, and client scripts
-├── server/          # Express application, routes, middleware, and services
+├── server/          # Express application, database pool, routes, and services
 ├── tests/           # Automated test suites (node:test + supertest)
 ├── .env.example     # Environment variable template
 ├── PROGRESS.md      # Phase-by-phase build log and verification status
@@ -32,7 +32,7 @@ Slotify/
 ### Prerequisites
 
 - Node.js (v20+ recommended)
-- PostgreSQL (used starting in Phase 1)
+- PostgreSQL database (local or hosted such as Neon with `sslmode=require`)
 
 ### Setup
 
@@ -47,7 +47,25 @@ Slotify/
    ```
    (On Windows PowerShell: `Copy-Item .env.example .env`)
 
-3. Update `.env` with your PostgreSQL connection string and secrets as needed.
+3. Set `DATABASE_URL` and `SESSION_SECRET` in `.env`.
+
+4. Apply the database schema and seed demo data:
+   ```bash
+   npm run migrate
+   npm run seed
+   ```
+
+### Demo Accounts (Seeded in Phase 1)
+
+All seeded demo accounts use the password: `Password123`
+
+| Role | Mobile | Email |
+| :--- | :--- | :--- |
+| Super Admin (`SUPER_ADMIN`) | `01000000001` | `superadmin@slotify.eg` |
+| Support Admin (`SUPPORT_ADMIN`) | `01000000002` | `support@slotify.eg` |
+| Moderator (`MODERATOR`) | `01000000003` | `moderator@slotify.eg` |
+| Court Owner (`OWNER`) | `01000000004` | `owner@slotify.eg` |
+| Player (`PLAYER`) | `01000000005` | `player@slotify.eg` |
 
 ### Available Scripts
 
@@ -56,8 +74,8 @@ Slotify/
 | `npm start` | Start the Express server (`server/index.js`) |
 | `npm run dev` | Start the server in watch mode (`node --watch`) |
 | `npm test` | Run all tests with `node --test` |
-| `npm run migrate` | Run database migrations (implemented in Phase 1) |
-| `npm run seed` | Seed the database with demo data (implemented in Phase 1) |
+| `npm run migrate` | Apply `db/schema.sql` to PostgreSQL |
+| `npm run seed` | Reset and seed demo data (idempotent) |
 
 ### Health Check
 
