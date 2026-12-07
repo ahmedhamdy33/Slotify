@@ -1,5 +1,9 @@
 const path = require('path');
 const express = require('express');
+const cookieParser = require('cookie-parser');
+const { attachUser } = require('./middleware/auth');
+const authRouter = require('./routes/auth');
+const profileRouter = require('./routes/profile');
 
 /**
  * Create and configure the Slotify Express application.
@@ -10,12 +14,16 @@ const express = require('express');
 function createApp() {
   const app = express();
 
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
+  app.use(cookieParser());
 
   // Serve static frontend files from public/
   const publicDir = path.join(__dirname, '..', 'public');
   app.use(express.static(publicDir));
+
+  // Populate req.user from session cookie when authenticated
+  app.use('/api', attachUser);
 
   /**
    * Health check endpoint used for uptime monitoring and Phase 0 verification.
@@ -26,6 +34,32 @@ function createApp() {
       service: 'slotify',
       timezone: process.env.TZ || 'Africa/Cairo',
       timestamp: new Date().toISOString()
+    });
+  });
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/profile', profileRouter);
+
+  // Unknown API route handler
+  app.use('/api', (_req, res) => {
+    res.status(404).json({
+      error: 'API endpoint not found',
+      code: 'NOT_FOUND'
+    });
+  });
+
+  // Global error handler (avoids leaking internal stack traces)
+  app.use((err, _req, res, _next) => {
+    if (err && err.type === 'entity.parse.failed') {
+      return res.status(400).json({
+        error: 'Malformed JSON request body',
+        code: 'INVALID_JSON'
+      });
+    }
+    console.error('Unhandled server error:', err);
+    return res.status(500).json({
+      error: 'Internal server error',
+      code: 'INTERNAL_ERROR'
     });
   });
 

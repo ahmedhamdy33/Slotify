@@ -6,7 +6,7 @@ Repository: `ahmedhamdy33/Slotify`
 
 - [x] **Phase 0: Project setup**
 - [x] **Phase 1: Database**
-- [ ] **Phase 2: Accounts and authentication**
+- [x] **Phase 2: Accounts and authentication**
 - [ ] **Phase 3: Frontend shell**
 - [ ] **Phase 4: Court discovery**
 - [ ] **Phase 5: Booking and simulated payment**
@@ -62,6 +62,30 @@ Repository: `ahmedhamdy33/Slotify`
 - `npm run migrate` against Neon dev branch: succeeded.
 - `npm run seed` run twice consecutively against Neon dev branch: both succeeded without errors.
 - `npm test`: 5/5 passing (3 Phase 1 tests + 2 Phase 0 tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 2: Accounts and authentication — Done
+
+### Files Created / Updated
+- `package.json`, `package-lock.json` (added `cookie-parser` and `nodemailer`)
+- `server/utils/clock.js` (injectable clock provider for deterministic time testing)
+- `server/utils/validation.js` (Egyptian mobile regex `01[0125]\d{8}`, password strength, email, DOB, OTP, photo validation)
+- `server/utils/userSerializer.js` (safe public user column list and serializer excluding `password_hash`)
+- `server/services/emailService.js` (Nodemailer SMTP transport with console fallback in development + test outbox)
+- `server/services/sessionService.js` (HMAC-SHA256 signed `httpOnly`, `sameSite=lax` cookie session management)
+- `server/middleware/auth.js` (`attachUser`, `requireAuth`, `requireRole`, `requireAdminType`)
+- `server/routes/auth.js` (`POST /api/auth/register`, `POST /api/auth/verify-otp`, `POST /api/auth/resend-otp`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`)
+- `server/routes/profile.js` (`GET /api/profile`, `PATCH /api/profile`, `PUT /api/profile`)
+- `server/app.js` (mounted cookie parser, user attachment, auth/profile routers, API 404 and error handlers)
+- `tests/auth.test.js` (`FR-01` through `FR-06` gate tests)
+
+### Test Results
+- `npm test`: 11/11 passing across 3 suites (6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
 
 ### Known Issues
 - None.
