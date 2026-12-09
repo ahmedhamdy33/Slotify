@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفعيل الحساب — سلوتيفاي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="otp.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <section class="panel-narrow">
+      <h1 data-i18n="otp.heading"></h1>
+      <p class="panel-lead" data-i18n="otp.subtitle"></p>
+
+      <div id="otp-alert" class="alert hidden" role="alert"></div>
+
+      <form id="otp-form" class="form-stack" novalidate>
+        <div class="form-field">
+          <label for="otp-email" data-i18n="otp.emailLabel"></label>
+          <input
+            id="otp-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            data-i18n-placeholder="otp.emailPlaceholder"
+            required
+          >
+          <span class="field-error" data-error-for="email"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="otp-code" data-i18n="otp.codeLabel"></label>
+          <input
+            id="otp-code"
+            name="otp"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            class="tabular"
+            data-i18n-placeholder="otp.codePlaceholder"
+            required
+          >
+          <span class="field-error" data-error-for="otp"></span>
+        </div>
+
+        <button id="otp-verify-btn" type="submit" class="btn btn--primary" data-i18n="otp.verifyBtn"></button>
+        <button id="otp-resend-btn" type="button" class="btn btn--outline" data-i18n="otp.resendBtn"></button>
+      </form>
+
+      <div class="form-footer-links">
+        <div>
+          <a href="/login.html" data-i18n="otp.goLogin"></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/otp.js" defer></script>
+</body>
+</html>

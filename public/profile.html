@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الملف الشخصي — سلوتيفاي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="profile.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <section class="panel-wide">
+      <h1 data-i18n="profile.heading"></h1>
+      <p class="panel-lead" data-i18n="profile.subtitle"></p>
+
+      <div id="profile-guest-box" class="alert alert--info hidden">
+        <p data-i18n="profile.authNotice"></p>
+        <a href="/login.html" class="btn btn--primary" data-i18n="profile.goLogin"></a>
+      </div>
+
+      <div id="profile-content" class="hidden">
+        <div id="profile-alert" class="alert hidden" role="alert"></div>
+
+        <div class="profile-header">
+          <img
+            id="profile-avatar"
+            class="profile-avatar"
+            data-i18n-alt="profile.photoAlt"
+            alt="User profile photo"
+          >
+          <div>
+            <h2 id="profile-display-name"></h2>
+            <span id="profile-role-badge" class="role-chip"></span>
+          </div>
+        </div>
+
+        <div class="profile-meta-grid">
+          <div>
+            <div class="meta-item-label" data-i18n="profile.mobileLabel"></div>
+            <div id="profile-mobile" class="meta-item-value tabular"></div>
+          </div>
+          <div>
+            <div class="meta-item-label" data-i18n="profile.dobLabel"></div>
+            <div id="profile-dob" class="meta-item-value tabular"></div>
+          </div>
+          <div id="profile-fines-block">
+            <div class="meta-item-label" data-i18n="profile.finesLabel"></div>
+            <div id="profile-fines" class="meta-item-value tabular"></div>
+          </div>
+        </div>
+
+        <form id="profile-form" class="form-stack" novalidate>
+          <div class="form-field">
+            <label for="prof-name" data-i18n="profile.nameLabel"></label>
+            <input id="prof-name" name="name" type="text" required>
+            <span class="field-error" data-error-for="name"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="prof-email" data-i18n="profile.emailLabel"></label>
+            <input id="prof-email" name="email" type="email" required>
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="prof-photo" data-i18n="profile.photoLabel"></label>
+            <input id="prof-photo" name="photo" type="url">
+            <span class="field-error" data-error-for="photo"></span>
+          </div>
+
+          <button id="profile-save-btn" type="submit" class="btn btn--primary" data-i18n="profile.saveBtn"></button>
+        </form>
+
+        <div id="role-workspace-box" class="workspace-box">
+          <h2 id="workspace-title"></h2>
+          <p id="workspace-desc"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/profile.js" defer></script>
+</body>
+</html>

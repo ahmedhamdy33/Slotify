@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — سلوتيفاي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="login.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <section class="panel-narrow">
+      <h1 data-i18n="login.heading"></h1>
+      <p class="panel-lead" data-i18n="login.subtitle"></p>
+
+      <div id="login-alert" class="alert hidden" role="alert"></div>
+
+      <form id="login-form" class="form-stack" novalidate>
+        <div class="form-field">
+          <label for="login-mobile" data-i18n="login.mobileLabel"></label>
+          <input
+            id="login-mobile"
+            name="mobile"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel"
+            class="tabular"
+            data-i18n-placeholder="login.mobilePlaceholder"
+            required
+          >
+          <span class="field-error" data-error-for="mobile"></span>
+        </div>
+
+        <div class="form-field">
+          <label for="login-password" data-i18n="login.passwordLabel"></label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            data-i18n-placeholder="login.passwordPlaceholder"
+            required
+          >
+          <span class="field-error" data-error-for="password"></span>
+        </div>
+
+        <button id="login-submit" type="submit" class="btn btn--primary" data-i18n="login.submit"></button>
+      </form>
+
+      <div class="form-footer-links">
+        <div>
+          <span data-i18n="login.noAccount"></span>
+          <a href="/register.html" data-i18n="login.goRegister"></a>
+        </div>
+        <div>
+          <span data-i18n="login.needVerify"></span>
+          <a href="/otp.html" data-i18n="login.goOtp"></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/login.js" defer></script>
+</body>
+</html>

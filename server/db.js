@@ -43,20 +43,39 @@ function getPool() {
     throw new Error('DATABASE_URL environment variable is required.');
   }
 
-  pool = new Pool(resolvePoolConfig(connectionString));
+  pool = new Pool({
+    ...resolvePoolConfig(connectionString),
+    max: 5,
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 15000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000
+  });
+
+  // Prevent idle client disconnects (e.g. Neon scale-to-zero) from crashing the process
+  pool.on('error', (err) => {
+    console.warn('Idle PostgreSQL client error:', err.message);
+  });
 
   return pool;
 }
 
 /**
- * Execute a parameterized SQL query against the pool.
+ * Execute a parameterized SQL query against the pool (with single retry on transient ECONNRESET).
  *
  * @param {string} text - Parameterized SQL statement.
  * @param {Array<*>} [params] - Query parameters.
  * @returns {Promise<import('pg').QueryResult>}
  */
 async function query(text, params = []) {
-  return getPool().query(text, params);
+  try {
+    return await getPool().query(text, params);
+  } catch (err) {
+    if (err && (err.code === 'ECONNRESET' || err.code === 'ETIMEDOUT')) {
+      return getPool().query(text, params);
+    }
+    throw err;
+  }
 }
 
 /**

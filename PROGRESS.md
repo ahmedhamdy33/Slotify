@@ -7,7 +7,7 @@ Repository: `ahmedhamdy33/Slotify`
 - [x] **Phase 0: Project setup**
 - [x] **Phase 1: Database**
 - [x] **Phase 2: Accounts and authentication**
-- [ ] **Phase 3: Frontend shell**
+- [x] **Phase 3: Frontend shell**
 - [ ] **Phase 4: Court discovery**
 - [ ] **Phase 5: Booking and simulated payment**
 - [ ] **Phase 6: My Bookings, cancellation and booking history**
@@ -86,6 +86,53 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Test Results
 - `npm test`: 11/11 passing across 3 suites (6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 3: Frontend shell — Done
+
+### Files Created / Updated / Removed
+- `package.json` (set `--test-concurrency=1` so DB-backed test suites do not race on shared Neon counts)
+- `server/db.js` (added TCP keep-alive, idle pool error handling, and transient `ECONNRESET` retry for Neon serverless connections)
+- `public/css/styles.css` (Direction 1 *Mal'ab Nightlines* bilingual RTL/LTR court-line design system using `Cairo` + `Readex Pro`, WCAG AA >= 4.5:1 contrast, `360px` mobile menu + `1280px` desktop layout)
+- `public/i18n/ar.json`, `public/i18n/en.json` (complete bilingual UI and error code translations, `NFR-11`)
+- `public/js/i18n.js` (Arabic-first language loader, `dir="rtl"` / `dir="ltr"` switcher, `try/catch` around `localStorage`)
+- `public/js/api.js` (same-origin cookie-aware JSON fetch wrapper)
+- `public/js/validation.js` (browser-side input validation helpers, `NFR-05`)
+- `public/js/layout.js` (shared header and footer with role-aware navigation for Guest, Player, Court Owner, and Admin)
+- `public/index.html`, `public/js/home.js` (Home page with floodlit hero, inline search strip, Tonight's Scoreboard slot preview, and sport-filtered court timetable)
+- `public/login.html`, `public/js/login.js` (Login page)
+- `public/register.html`, `public/js/register.js` (Registration page for Player and Court Owner)
+- `public/otp.html`, `public/js/otp.js` (6-digit email OTP verification and resend page)
+- `public/profile.html`, `public/js/profile.js` (Profile view/edit page with fallback SVG avatar + `alt` text and role workspace summary)
+- `public/about.html` (About Us & booking rules page)
+- Removed obsolete Phase 0 `public/js/main.js`
+- `tests/frontend-shell.test.js` (HTTP 200 checks for all pages/assets, separation of HTML/CSS/JS, and `ar.json`/`en.json` key parity)
+
+### Gate Checklist (Verified in Live Browser at `http://localhost:3000`)
+
+#### 1. Responsive & Bilingual Matrix (`360x800` & `1280x800`, Arabic RTL & English LTR)
+| Page | `360 px` AR (`rtl`) | `360 px` EN (`ltr`) | `1280 px` AR (`rtl`) | `1280 px` EN (`ltr`) | Horizontal Scroll | Console Errors |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Home` (`/index.html`) | [x] Pass | [x] Pass | [x] Pass | [x] Pass | None (`0 px`) | `0` |
+| `Login` (`/login.html`) | [x] Pass | [x] Pass | [x] Pass | [x] Pass | None (`0 px`) | `0` |
+| `Register` (`/register.html`) | [x] Pass | [x] Pass | [x] Pass | [x] Pass | None (`0 px`) | `0` |
+| `OTP` (`/otp.html`) | [x] Pass | [x] Pass | [x] Pass | [x] Pass | None (`0 px`) | `0` |
+| `Profile` (`/profile.html` — Guest & Auth) | [x] Pass | [x] Pass | [x] Pass | [x] Pass | None (`0 px`) | `0` |
+| `About Us` (`/about.html`) | [x] Pass | [x] Pass | [x] Pass | [x] Pass | None (`0 px`) | `0` |
+
+#### 2. Role-Based Navigation Verification
+- [x] **Guest**: `الرئيسية / Home`, `الملاعب / Courts`, `عن سلوتيفاي / About Us`, `تسجيل الدخول / Log in`, `إنشاء حساب / Create account`
+- [x] **Player** (`01000000005`): `الرئيسية / Home`, `الملاعب / Courts`, `حجوزاتي / My Bookings`, `حسابي / Profile`, `عن سلوتيفاي / About Us`, role chip + `تسجيل الخروج / Log out`
+- [x] **Court Owner** (`01000000004`): `الرئيسية / Home`, `لوحة المالك / Owner Dashboard`, `حسابي / Profile`, `عن سلوتيفاي / About Us`, role chip + `تسجيل الخروج / Log out`
+- [x] **Admin** (`01000000001`): `الرئيسية / Home`, `لوحة الإدارة / Admin Dashboard`, `حسابي / Profile`, `عن سلوتيفاي / About Us`, role chip (`مشرف عام / Super Admin`) + `تسجيل الخروج / Log out`
+
+### Test Results
+- `npm test`: 20/20 passing across 4 suites (9 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
 
 ### Known Issues
 - None.

@@ -1,0 +1,80 @@
+const fs = require('fs');
+const path = require('path');
+const { describe, it, after } = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+const { createApp } = require('../server/app');
+const { closePool } = require('../server/db');
+
+describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
+  const app = createApp();
+  const publicDir = path.join(__dirname, '..', 'public');
+
+  after(async () => {
+    await closePool();
+  });
+
+  const pages = [
+    '/',
+    '/index.html',
+    '/login.html',
+    '/register.html',
+    '/otp.html',
+    '/profile.html',
+    '/about.html'
+  ];
+
+  for (const pagePath of pages) {
+    it(`serves ${pagePath} with 200 HTML and no inline style/script blocks`, async () => {
+      const res = await request(app).get(pagePath);
+      assert.equal(res.status, 200);
+      assert.match(res.headers['content-type'], /text\/html/);
+      assert.match(res.text, /id="site-header"/);
+      assert.match(res.text, /id="site-footer"/);
+      assert.doesNotMatch(res.text, /<style[\s>]/i);
+      assert.doesNotMatch(res.text, /<script(?![^>]*\bsrc=)[^>]*>/i);
+    });
+  }
+
+  it('serves ar.json and en.json with identical translation key coverage (NFR-11)', async () => {
+    const [arRes, enRes] = await Promise.all([
+      request(app).get('/i18n/ar.json'),
+      request(app).get('/i18n/en.json')
+    ]);
+
+    assert.equal(arRes.status, 200);
+    assert.equal(enRes.status, 200);
+
+    const ar = arRes.body;
+    const en = enRes.body;
+
+    assert.deepEqual(Object.keys(ar).sort(), Object.keys(en).sort());
+    assert.deepEqual(Object.keys(ar.nav).sort(), Object.keys(en.nav).sort());
+    assert.deepEqual(Object.keys(ar.roles).sort(), Object.keys(en.roles).sort());
+    assert.deepEqual(Object.keys(ar.errors).sort(), Object.keys(en.errors).sort());
+    assert.deepEqual(Object.keys(ar.home.sportsList).sort(), Object.keys(en.home.sportsList).sort());
+    assert.equal(ar.home.sampleCourts.length, en.home.sampleCourts.length);
+  });
+
+  it('serves stylesheet and all client modules with 200', async () => {
+    const assets = [
+      '/css/styles.css',
+      '/js/i18n.js',
+      '/js/api.js',
+      '/js/validation.js',
+      '/js/layout.js',
+      '/js/home.js',
+      '/js/login.js',
+      '/js/register.js',
+      '/js/otp.js',
+      '/js/profile.js'
+    ];
+
+    for (const asset of assets) {
+      const res = await request(app).get(asset);
+      assert.equal(res.status, 200, `Expected 200 for ${asset}`);
+    }
+
+    assert.ok(fs.existsSync(path.join(publicDir, 'css', 'styles.css')));
+  });
+});
