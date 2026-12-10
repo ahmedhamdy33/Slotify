@@ -119,6 +119,7 @@ function clearSessionCookie(res) {
 module.exports = {
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
+  getSessionSecret,
   signSessionToken,
   verifySessionToken,
   getCookieOptions,

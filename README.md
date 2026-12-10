@@ -82,3 +82,54 @@ All seeded demo accounts use the password: `Password123`
 Once the server is running, visit:
 - Home page: `http://localhost:3000/`
 - Health endpoint: `http://localhost:3000/api/health`
+
+## Deployment
+
+Slotify runs as a single Node.js web service plus a PostgreSQL database. These steps target **Render** (free web service) with a free hosted PostgreSQL database (for example Neon, or Render's free PostgreSQL).
+
+How the app behaves in production:
+- `npm start` does **not** need a `.env` file; all configuration comes from the host's environment variables.
+- The server listens on `process.env.PORT` (Render sets it) and binds to `0.0.0.0`.
+- With `NODE_ENV=production` the app trusts the first proxy hop (`trust proxy = 1`) and issues `httpOnly`, `sameSite=lax`, **`secure`** session cookies, so it must be served over HTTPS (Render provides this).
+- In production the server refuses to start if `DATABASE_URL` or `SESSION_SECRET` is missing.
+
+### Required environment variables
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `NODE_ENV` | Yes | Set to `production` (enables secure cookies and strict config checks). |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (e.g. `postgresql://user:pass@host/db?sslmode=require`). SSL is enabled automatically in production. |
+| `SESSION_SECRET` | Yes | Long random string (16+ chars) used to sign session cookies. |
+| `PORT` | Set by Render | Port to listen on. Do not set it manually on Render. |
+| `TZ` | Optional | Defaults to `Africa/Cairo`. |
+| `SMTP_HOST` | Optional* | SMTP server host. *If unset, emails are printed to the server log instead of being sent. |
+| `SMTP_PORT` | Optional | SMTP port (default `587`; `465` uses TLS). |
+| `SMTP_USER` | Optional | SMTP username. |
+| `SMTP_PASS` | Optional | SMTP password. |
+| `SMTP_FROM` | Optional | Sender, e.g. `Slotify <noreply@slotify.eg>`. |
+
+Generate a secret with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+
+### Render steps
+
+1. **Create the database.** Create a free PostgreSQL database (Neon or Render PostgreSQL) and copy its connection string.
+2. **Push the code** to GitHub (`ahmedhamdy33/Slotify`).
+3. In Render choose **New → Web Service** and connect the repository.
+4. Configure the service:
+   - **Runtime:** Node
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Instance Type:** Free
+   - **Health Check Path:** `/api/health`
+5. Under **Environment**, add `NODE_ENV=production`, `DATABASE_URL`, and `SESSION_SECRET` (plus the optional `SMTP_*` variables if you want real emails).
+6. Click **Create Web Service** and wait for the first deploy to go live.
+7. **Create the schema and demo data once.** Open the service **Shell** tab in Render (or run locally with `DATABASE_URL` pointing at the production database) and run:
+   ```bash
+   npm run migrate
+   npm run seed
+   ```
+   > **Warning:** `npm run seed` truncates all tables before inserting demo data. Run it only on a new or demo database, never on a database holding real data.
+8. Open the Render URL and log in with a demo account (see *Demo Accounts* above).
+
+Notes: free Render services sleep after inactivity, so the first request after idle time can take about 30 seconds. Re-running `npm run migrate` is safe (`CREATE ... IF NOT EXISTS`).
+

@@ -17,6 +17,10 @@ const bookingsRouter = require('./routes/bookings');
 function createApp() {
   const app = express();
 
+  // Render (and most PaaS hosts) terminate TLS at a reverse proxy; trust the first hop so
+  // req.secure / req.ip reflect the real client connection (NFR-08).
+  app.set('trust proxy', 1);
+
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false }));
   app.use(cookieParser());
