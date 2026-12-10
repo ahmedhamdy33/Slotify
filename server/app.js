@@ -6,6 +6,7 @@ const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
 const catalogRouter = require('./routes/catalog');
 const courtsRouter = require('./routes/courts');
+const bookingsRouter = require('./routes/bookings');
 
 /**
  * Create and configure the Slotify Express application.
@@ -43,6 +44,7 @@ function createApp() {
   app.use('/api/profile', profileRouter);
   app.use('/api', catalogRouter);
   app.use('/api/courts', courtsRouter);
+  app.use('/api/bookings', bookingsRouter);
 
   // Unknown API route handler
   app.use('/api', (_req, res) => {

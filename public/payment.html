@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سداد مقدم الحجز — سلوتيفاي</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="payment.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <section class="panel-wide">
+      <p>
+        <a id="back-to-booking-link" href="/search.html" data-i18n="payment.backToBooking"></a>
+      </p>
+
+      <h1 data-i18n="payment.heading"></h1>
+      <p class="panel-lead" data-i18n="payment.subtitle"></p>
+
+      <div id="payment-alert" class="alert hidden" role="alert"></div>
+
+      <div id="payment-panel" class="hidden">
+        <div class="quote-breakdown">
+          <div class="quote-row">
+            <span data-i18n="booking.courtLabel"></span>
+            <strong id="pay-court"></strong>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.dateLabel"></span>
+            <span id="pay-date" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.timeWindowLabel"></span>
+            <span id="pay-time" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.totalLabel"></span>
+            <span id="pay-total" class="tabular"></span>
+          </div>
+          <div class="quote-row quote-row--highlight">
+            <span data-i18n="payment.depositDue"></span>
+            <span id="pay-deposit" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.remainingLabel"></span>
+            <span id="pay-remaining" class="tabular"></span>
+          </div>
+        </div>
+
+        <form id="payment-form" class="form-stack" novalidate>
+          <fieldset class="form-field" style="border:0; padding:0; margin:0;">
+            <legend style="font-weight:700; margin-bottom:0.4rem;" data-i18n="payment.methodHeading"></legend>
+            <div class="choice-grid choice-grid--methods">
+              <label class="choice-option">
+                <input type="radio" name="paymentMethod" value="CARD" checked>
+                <span data-i18n="payment.methodCard"></span>
+              </label>
+              <label class="choice-option">
+                <input type="radio" name="paymentMethod" value="VODAFONE_CASH">
+                <span data-i18n="payment.methodVodafone"></span>
+              </label>
+              <label class="choice-option">
+                <input type="radio" name="paymentMethod" value="INSTAPAY">
+                <span data-i18n="payment.methodInstapay"></span>
+              </label>
+              <label class="choice-option">
+                <input type="radio" name="paymentMethod" value="FAWRY">
+                <span data-i18n="payment.methodFawry"></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-field" style="border:0; padding:0; margin:0;">
+            <legend style="font-weight:700; margin-bottom:0.4rem;" data-i18n="payment.outcomeHeading"></legend>
+            <div class="choice-grid">
+              <label class="choice-option">
+                <input type="radio" name="paymentOutcome" value="SUCCESS" checked>
+                <span data-i18n="payment.outcomeSuccess"></span>
+              </label>
+              <label class="choice-option">
+                <input type="radio" name="paymentOutcome" value="FAILURE">
+                <span data-i18n="payment.outcomeFailure"></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button id="payment-submit-btn" type="submit" class="btn btn--primary" data-i18n="payment.confirmPayBtn"></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/payment.js" defer></script>
+</body>
+</html>

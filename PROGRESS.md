@@ -9,7 +9,7 @@ Repository: `ahmedhamdy33/Slotify`
 - [x] **Phase 2: Accounts and authentication**
 - [x] **Phase 3: Frontend shell**
 - [x] **Phase 4: Court discovery**
-- [ ] **Phase 5: Booking and simulated payment**
+- [x] **Phase 5: Booking and simulated payment**
 - [ ] **Phase 6: My Bookings, cancellation and booking history**
 - [ ] **Phase 7: Court Owner dashboard**
 - [ ] **Phase 8: Admin dashboard**
@@ -159,6 +159,31 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Test Results
 - `npm test`: 26/26 passing across 5 suites (4 Phase 4 court discovery tests + 11 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 5: Booking and simulated payment — Done
+
+### Files Created / Updated
+- `server/db.js` (hardened `withTransaction` stale socket cleanup/retry on `ECONNRESET`)
+- `server/services/emailService.js` (added `sendBookingConfirmationEmail`, `FR-21`, `FR-49`)
+- `server/services/bookingService.js` (`BR-1` to `BR-7` validation, quote math with 15% deposit & remaining balance, atomic transaction creating `CONFIRMED` booking + `SUCCESS` payment, `FAILURE` no-booking path, `23P01` parallel race handling returning `"This slot is no longer available"`, and receipt lookup)
+- `server/routes/bookings.js` (`GET/POST /api/bookings/quote`, `POST /api/bookings`, `GET /api/bookings/:id`)
+- `server/app.js` (mounted `/api/bookings`)
+- `public/booking.html`, `public/js/booking.js` (Booking review & duration quote page)
+- `public/payment.html`, `public/js/payment.js` (Simulated payment page with `Card`, `Vodafone Cash`, `InstaPay`, `Fawry` and `SUCCESS`/`FAILURE` choices)
+- `public/receipt.html`, `public/js/receipt.js` (Printable confirmation receipt showing booking number, court, date, time, total price, deposit paid, and remaining amount)
+- `public/css/styles.css` (quote breakdown, payment choices, and `@media print` receipt styles)
+- `public/i18n/ar.json`, `public/i18n/en.json` (bilingual `booking`, `payment`, `receipt`, and booking error translations)
+- `tests/bookings.test.js` (`FR-14` through `FR-23`, `BR-1` through `BR-7`, and `NFR-09` <= 5-step flow tests)
+- `tests/frontend-shell.test.js` (included `/booking.html`, `/payment.html`, `/receipt.html`, scripts, and i18n keys)
+
+### Test Results
+- `npm test`: 35/35 passing across 6 suites (6 Phase 5 booking/payment/race/receipt tests + 4 Phase 4 court discovery tests + 14 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
 
 ### Known Issues
 - None.

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مراجعة الحجز — سلوتيفاي</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="booking.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <section class="panel-wide">
+      <p>
+        <a id="back-to-court-link" href="/search.html" data-i18n="booking.backToCourt"></a>
+      </p>
+
+      <h1 data-i18n="booking.heading"></h1>
+      <p class="panel-lead" data-i18n="booking.subtitle"></p>
+
+      <div id="booking-alert" class="alert hidden" role="alert"></div>
+
+      <div id="booking-panel" class="hidden">
+        <div class="form-field">
+          <label for="booking-duration" data-i18n="booking.durationLabel"></label>
+          <select id="booking-duration" name="durationMinutes">
+            <option value="30" data-i18n="booking.dur30"></option>
+            <option value="60" selected data-i18n="booking.dur60"></option>
+            <option value="90" data-i18n="booking.dur90"></option>
+            <option value="120" data-i18n="booking.dur120"></option>
+            <option value="180" data-i18n="booking.dur180"></option>
+          </select>
+        </div>
+
+        <div id="quote-box" class="quote-breakdown">
+          <div class="quote-row">
+            <span data-i18n="booking.courtLabel"></span>
+            <strong id="q-court"></strong>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.venueLabel"></span>
+            <span id="q-venue"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.dateLabel"></span>
+            <span id="q-date" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.timeWindowLabel"></span>
+            <span id="q-time" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.rateLabel"></span>
+            <span id="q-rate" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.totalLabel"></span>
+            <strong id="q-total" class="tabular"></strong>
+          </div>
+          <div class="quote-row quote-row--highlight">
+            <span data-i18n="booking.depositLabel"></span>
+            <span id="q-deposit" class="tabular"></span>
+          </div>
+          <div class="quote-row">
+            <span data-i18n="booking.remainingLabel"></span>
+            <span id="q-remaining" class="tabular"></span>
+          </div>
+        </div>
+
+        <a id="proceed-payment-btn" href="/payment.html" class="btn btn--primary" data-i18n="booking.proceedPayment"></a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/booking.js" defer></script>
+</body>
+</html>

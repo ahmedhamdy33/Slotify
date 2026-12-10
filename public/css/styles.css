@@ -1277,3 +1277,136 @@ a:hover {
   font-weight: 700;
   font-size: 0.9375rem;
 }
+
+
+/* ==================== Phase 5: Quote, Simulated Payment & Printable Receipt ==================== */
+
+.quote-breakdown {
+  background-color: var(--bg-chalk);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-block: 1rem;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.quote-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+
+.quote-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.quote-row--highlight {
+  font-weight: 700;
+  color: var(--turf);
+  font-size: 1.05rem;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+@media (min-width: 560px) {
+  .choice-grid--methods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-chalk);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.choice-option:hover {
+  border-color: var(--turf);
+}
+
+.choice-option input[type="radio"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--turf);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.receipt-sheet {
+  max-width: 680px;
+  margin-inline: auto;
+  background-color: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-top: 6px solid var(--turf);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.receipt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+.receipt-status-pill {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius);
+  background-color: var(--turf);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .no-print,
+  .receipt-actions {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+  }
+
+  .main-content {
+    padding: 0;
+  }
+
+  .receipt-sheet {
+    max-width: 100%;
+    border: 1px solid #000000;
+    padding: 1rem;
+  }
+}

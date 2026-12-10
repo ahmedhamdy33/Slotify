@@ -87,18 +87,35 @@ async function query(text, params = []) {
  * @returns {Promise<T>}
  */
 async function withTransaction(callback) {
-  const client = await getPool().connect();
+  let client;
   try {
+    client = await getPool().connect();
     await client.query('BEGIN');
+  } catch (connectErr) {
+    if (client) {
+      client.release(true);
+      client = null;
+    }
+    if (connectErr && (connectErr.code === 'ECONNRESET' || connectErr.code === 'ETIMEDOUT')) {
+      client = await getPool().connect();
+      await client.query('BEGIN');
+    } else {
+      throw connectErr;
+    }
+  }
+
+  let destroyClient = false;
+  try {
     await client.query("SET LOCAL TIME ZONE 'Africa/Cairo'");
     const result = await callback(client);
     await client.query('COMMIT');
     return result;
   } catch (err) {
+    destroyClient = Boolean(err && (err.code === 'ECONNRESET' || err.code === 'ETIMEDOUT'));
     await client.query('ROLLBACK').catch(() => {});
     throw err;
   } finally {
-    client.release();
+    client.release(destroyClient);
   }
 }
 

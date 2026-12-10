@@ -96,6 +96,45 @@ async function sendOtpEmail({ to, name, otp }) {
 }
 
 /**
+ * FR-21 / FR-49: Send instant booking confirmation email with receipt summary.
+ *
+ * @param {{ to: string, name: string, booking: object }} params
+ */
+async function sendBookingConfirmationEmail({ to, name, booking }) {
+  const subject = `Slotify — Booking Confirmed (${booking.bookingNumber})`;
+  const text = [
+    `Hello ${name},`,
+    '',
+    'Your court booking on Slotify is CONFIRMED.',
+    `Booking Number: ${booking.bookingNumber}`,
+    `Court: ${booking.courtName} (${booking.venueName})`,
+    `Date: ${booking.date}`,
+    `Time: ${booking.startTime} - ${booking.endTime} (Africa/Cairo)`,
+    `Total Price: ${booking.totalPrice.toFixed(2)} EGP`,
+    `Deposit Paid (15%): ${booking.depositAmount.toFixed(2)} EGP`,
+    `Remaining at Venue: ${booking.remainingAmount.toFixed(2)} EGP`,
+    '',
+    'Thank you for booking with Slotify.'
+  ].join('\n');
+
+  const html = `
+    <p>Hello ${name},</p>
+    <p>Your court booking on Slotify is <strong>CONFIRMED</strong>.</p>
+    <ul>
+      <li><strong>Booking Number:</strong> ${booking.bookingNumber}</li>
+      <li><strong>Court:</strong> ${booking.courtName} (${booking.venueName})</li>
+      <li><strong>Date:</strong> ${booking.date}</li>
+      <li><strong>Time:</strong> ${booking.startTime} - ${booking.endTime} (Africa/Cairo)</li>
+      <li><strong>Total Price:</strong> ${booking.totalPrice.toFixed(2)} EGP</li>
+      <li><strong>Deposit Paid (15%):</strong> ${booking.depositAmount.toFixed(2)} EGP</li>
+      <li><strong>Remaining at Venue:</strong> ${booking.remainingAmount.toFixed(2)} EGP</li>
+    </ul>
+  `;
+
+  return sendEmail({ to, subject, text, html });
+}
+
+/**
  * Retrieve captured emails from the in-memory outbox (used for verification in tests).
  *
  * @param {string} [to]
@@ -118,6 +157,7 @@ module.exports = {
   isSmtpConfigured,
   sendEmail,
   sendOtpEmail,
+  sendBookingConfirmationEmail,
   getOutbox,
   clearOutbox
 };

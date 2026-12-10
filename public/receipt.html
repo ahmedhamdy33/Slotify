@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إيصال الحجز — سلوتيفاي</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="receipt.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <div id="receipt-alert" class="alert hidden" role="alert"></div>
+
+    <article id="receipt-sheet" class="receipt-sheet hidden">
+      <div class="receipt-head">
+        <div>
+          <h1 data-i18n="receipt.heading" style="margin-bottom:0.25rem;"></h1>
+          <p class="section-sub" data-i18n="receipt.emailSentNote"></p>
+        </div>
+        <span class="receipt-status-pill" data-i18n="receipt.confirmedBadge"></span>
+      </div>
+
+      <div class="quote-breakdown">
+        <div class="quote-row">
+          <span data-i18n="receipt.bookingNumber"></span>
+          <strong id="rec-number" class="tabular"></strong>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.court"></span>
+          <strong id="rec-court"></strong>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.venue"></span>
+          <span id="rec-venue"></span>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.date"></span>
+          <span id="rec-date" class="tabular"></span>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.time"></span>
+          <span id="rec-time" class="tabular"></span>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.paymentMethod"></span>
+          <span id="rec-method"></span>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.totalPrice"></span>
+          <strong id="rec-total" class="tabular"></strong>
+        </div>
+        <div class="quote-row quote-row--highlight">
+          <span data-i18n="receipt.depositPaid"></span>
+          <span id="rec-deposit" class="tabular"></span>
+        </div>
+        <div class="quote-row">
+          <span data-i18n="receipt.remainingAmount"></span>
+          <strong id="rec-remaining" class="tabular"></strong>
+        </div>
+      </div>
+
+      <div class="receipt-actions">
+        <button id="print-receipt-btn" type="button" class="btn btn--primary" data-i18n="receipt.printBtn"></button>
+        <a href="/search.html" class="btn btn--outline" data-i18n="receipt.browseMoreBtn"></a>
+      </div>
+    </article>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/receipt.js" defer></script>
+</body>
+</html>
