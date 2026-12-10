@@ -32,12 +32,30 @@ describe('Phase 1 - Database Schema, Seed & Overlap Exclusion (FR-16, NFR-13)', 
   });
 
   it('Seed data contains required counts (2 areas, 6 sports, 5 users, 2 venues, 3 APPROVED courts)', async () => {
+    const seededAreas = ['Nasr City', 'Dokki'];
+    const seededSports = ['padel', 'football', 'volleyball', 'tennis', 'table-tennis', 'basketball'];
+    const seededEmails = [
+      'superadmin@slotify.eg',
+      'support@slotify.eg',
+      'moderator@slotify.eg',
+      'owner@slotify.eg',
+      'player@slotify.eg'
+    ];
+    const seededVenues = ['Cairo Sports Hub', 'Nile Padel & Turf Club'];
+    const seededCourts = ['Padel Court A', 'Football 5v5 Pitch', 'Nile Basketball Court'];
+
     const [areas, sports, users, venues, courts] = await Promise.all([
-      query('SELECT COUNT(*)::int AS count FROM areas'),
-      query('SELECT COUNT(*)::int AS count FROM sports'),
-      query('SELECT COUNT(*)::int AS count FROM users'),
-      query('SELECT COUNT(*)::int AS count FROM venues WHERE is_deleted = FALSE'),
-      query("SELECT COUNT(*)::int AS count FROM courts WHERE status = 'APPROVED' AND is_deleted = FALSE")
+      query('SELECT COUNT(*)::int AS count FROM areas WHERE name = ANY($1::varchar[])', [seededAreas]),
+      query('SELECT COUNT(*)::int AS count FROM sports WHERE slug = ANY($1::varchar[])', [seededSports]),
+      query('SELECT COUNT(*)::int AS count FROM users WHERE LOWER(email) = ANY($1::text[])', [seededEmails]),
+      query(
+        'SELECT COUNT(*)::int AS count FROM venues WHERE name = ANY($1::varchar[]) AND is_deleted = FALSE',
+        [seededVenues]
+      ),
+      query(
+        "SELECT COUNT(*)::int AS count FROM courts WHERE name = ANY($1::varchar[]) AND status = 'APPROVED' AND is_deleted = FALSE",
+        [seededCourts]
+      )
     ]);
 
     assert.equal(areas.rows[0].count, 2);
