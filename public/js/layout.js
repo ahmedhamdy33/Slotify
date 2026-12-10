@@ -11,7 +11,7 @@
     if (!user) {
       return [
         { href: '/', labelKey: 'nav.home' },
-        { href: '/#courts', labelKey: 'nav.courts' },
+        { href: '/search.html', labelKey: 'nav.courts' },
         { href: '/about.html', labelKey: 'nav.about' },
         { href: '/login.html', labelKey: 'nav.login' },
         { href: '/register.html', labelKey: 'nav.register', cta: true }
@@ -39,7 +39,7 @@
     // PLAYER
     return [
       { href: '/', labelKey: 'nav.home' },
-      { href: '/#courts', labelKey: 'nav.courts' },
+      { href: '/search.html', labelKey: 'nav.courts' },
       { href: '/profile.html#bookings', labelKey: 'nav.myBookings' },
       { href: '/profile.html', labelKey: 'nav.profile' },
       { href: '/about.html', labelKey: 'nav.about' }

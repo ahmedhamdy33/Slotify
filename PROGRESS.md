@@ -8,7 +8,7 @@ Repository: `ahmedhamdy33/Slotify`
 - [x] **Phase 1: Database**
 - [x] **Phase 2: Accounts and authentication**
 - [x] **Phase 3: Frontend shell**
-- [ ] **Phase 4: Court discovery**
+- [x] **Phase 4: Court discovery**
 - [ ] **Phase 5: Booking and simulated payment**
 - [ ] **Phase 6: My Bookings, cancellation and booking history**
 - [ ] **Phase 7: Court Owner dashboard**
@@ -133,6 +133,32 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Test Results
 - `npm test`: 20/20 passing across 4 suites (9 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 4: Court discovery — Done
+
+### Files Created / Updated
+- `server/utils/cairoTime.js` (`Africa/Cairo` IANA timezone date/wall-clock conversion helpers supporting standard UTC+2 and DST UTC+3)
+- `server/routes/catalog.js` (`GET /api/areas` and `GET /api/sports`, `FR-07`, `NFR-16`)
+- `server/routes/courts.js` (`GET /api/courts` with combinable `sport`, `area`, `minPrice`, `maxPrice`, `minRating` filters excluding `PENDING`/`REJECTED`/deleted courts and venues; `GET /api/courts/:id` with average rating and reviews; `GET /api/courts/:id/availability` 7-day 30-minute `AVAILABLE`/`BOOKED`/`CLOSED` grid, `FR-08`–`FR-13`)
+- `server/app.js` (mounted `/api` catalog router and `/api/courts` router)
+- `public/search.html`, `public/js/search.js` (Search & filter page)
+- `public/court.html`, `public/js/court.js` (Court Details page with 7-day 30-minute availability grid and Guest login/register prompt)
+- `public/index.html`, `public/js/home.js` (wired Home search and court timetable to live database areas, sports, and approved courts)
+- `public/js/layout.js` (linked Guest and Player `Courts` navigation to `/search.html`)
+- `public/js/login.js` (added safe `?next=/...` post-login redirect back to Court Details)
+- `public/css/styles.css` (filter bar, court details header, and 7-day 30-minute availability grid styles)
+- `public/i18n/ar.json`, `public/i18n/en.json` (added bilingual `search`, `court`, and discovery error keys)
+- `tests/courts.test.js` (`FR-07` through `FR-13` gate tests)
+- `tests/frontend-shell.test.js` (included `/search.html`, `/court.html`, `/js/search.js`, `/js/court.js`, and new i18n namespaces)
+
+### Test Results
+- `npm test`: 26/26 passing across 5 suites (4 Phase 4 court discovery tests + 11 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
 
 ### Known Issues
 - None.

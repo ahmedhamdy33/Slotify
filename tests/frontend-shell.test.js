@@ -17,6 +17,8 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
   const pages = [
     '/',
     '/index.html',
+    '/search.html',
+    '/court.html',
     '/login.html',
     '/register.html',
     '/otp.html',
@@ -51,6 +53,8 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
     assert.deepEqual(Object.keys(ar).sort(), Object.keys(en).sort());
     assert.deepEqual(Object.keys(ar.nav).sort(), Object.keys(en.nav).sort());
     assert.deepEqual(Object.keys(ar.roles).sort(), Object.keys(en.roles).sort());
+    assert.deepEqual(Object.keys(ar.search).sort(), Object.keys(en.search).sort());
+    assert.deepEqual(Object.keys(ar.court).sort(), Object.keys(en.court).sort());
     assert.deepEqual(Object.keys(ar.errors).sort(), Object.keys(en.errors).sort());
     assert.deepEqual(Object.keys(ar.home.sportsList).sort(), Object.keys(en.home.sportsList).sort());
     assert.equal(ar.home.sampleCourts.length, en.home.sampleCourts.length);
@@ -64,6 +68,8 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
       '/js/validation.js',
       '/js/layout.js',
       '/js/home.js',
+      '/js/search.js',
+      '/js/court.js',
       '/js/login.js',
       '/js/register.js',
       '/js/otp.js',

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الملعب — سلوتيفاي</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="court.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <p>
+      <a href="/search.html" data-i18n="court.backToSearch"></a>
+    </p>
+
+    <div id="court-alert" class="alert hidden" role="alert"></div>
+
+    <div id="court-body" class="hidden">
+      <section class="court-detail-header">
+        <div class="court-detail-top">
+          <div>
+            <h1 id="court-name"></h1>
+            <div class="court-badges">
+              <span id="court-sport-badge" class="tag tag--sport"></span>
+              <span id="court-rating-badge" class="tag tag--rating tabular"></span>
+            </div>
+          </div>
+          <div id="court-price-box" class="court-detail-price tabular"></div>
+        </div>
+
+        <div class="court-facts-grid">
+          <div>
+            <div class="meta-item-label" data-i18n="court.areaLabel"></div>
+            <div id="court-area-value" class="meta-item-value"></div>
+          </div>
+          <div>
+            <div class="meta-item-label" data-i18n="court.addressLabel"></div>
+            <div id="court-address-value" class="meta-item-value"></div>
+          </div>
+          <div>
+            <div class="meta-item-label" data-i18n="court.hoursLabel"></div>
+            <div id="court-hours-value" class="meta-item-value tabular"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="availability-panel" aria-labelledby="grid-heading">
+        <h2 id="grid-heading" data-i18n="court.gridHeading"></h2>
+        <p class="section-sub" data-i18n="court.gridSub"></p>
+
+        <div class="availability-legend">
+          <span class="legend-item">
+            <span class="legend-swatch legend-swatch--available" aria-hidden="true"></span>
+            <span data-i18n="court.legendAvailable"></span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch legend-swatch--booked" aria-hidden="true"></span>
+            <span data-i18n="court.legendBooked"></span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch legend-swatch--closed" aria-hidden="true"></span>
+            <span data-i18n="court.legendClosed"></span>
+          </span>
+        </div>
+
+        <div id="availability-day-tabs" class="day-tabs tabular" role="tablist"></div>
+        <div id="availability-slots" class="slots-matrix tabular"></div>
+
+        <div id="slot-selection-bar" class="slot-selection-bar hidden"></div>
+      </section>
+
+      <section class="reviews-panel">
+        <h2 data-i18n="court.reviewsHeading"></h2>
+        <div id="court-reviews-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/court.js" defer></script>
+</body>
+</html>

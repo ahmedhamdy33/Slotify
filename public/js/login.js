@@ -35,7 +35,13 @@
           body: { mobile, password }
         });
         validation.setAlert(alertEl, 'success', i18n.t('login.success'));
-        global.location.href = '/profile.html';
+        const params = new URLSearchParams(global.location.search);
+        const nextUrl = params.get('next');
+        if (nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')) {
+          global.location.href = nextUrl;
+        } else {
+          global.location.href = '/profile.html';
+        }
       } catch (err) {
         validation.setAlert(alertEl, 'error', i18n.translateError(err));
         if (err.field) {
