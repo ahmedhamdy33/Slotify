@@ -94,7 +94,7 @@
     brand.href = '/';
     brand.className = 'brand-link';
     brand.innerHTML = `
-      <span class="brand-mark" aria-hidden="true">S</span>
+      <img src="/images/slotify-icon.svg" width="40" height="40" alt="Slotify">
       <span class="brand-text">
         <span class="brand-name"></span>
         <span class="brand-tagline"></span>
