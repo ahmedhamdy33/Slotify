@@ -300,8 +300,44 @@
     "remainingAmount": "المبلغ المتبقي عند الملعب",
     "currency": "ج.م",
     "printBtn": "طباعة / حفظ كملف PDF",
+    "myBookingsBtn": "عرض حجوزاتي",
     "browseMoreBtn": "حجز ملعب آخر",
     "emailSentNote": "تم إرسال نسخة من تأكيد الحجز إلى بريدك الإلكتروني."
+  },
+  "myBookings": {
+    "title": "حجوزاتي — سلوتيفاي",
+    "heading": "حجوزاتي",
+    "subtitle": "إدارة حجوزاتك القادمة واستعراض سجل المباريات السابقة والإلغاءات.",
+    "playerOnly": "صفحة حجوزاتي مخصصة لحسابات اللاعبين فقط.",
+    "upcomingHeading": "الحجوزات القادمة",
+    "upcomingEmpty": "لا توجد لديك حجوزات قادمة حالياً.",
+    "pastHeading": "سجل الحجوزات السابقة",
+    "pastEmpty": "لا توجد حجوزات سابقة في سجلك بعد.",
+    "browseCta": "استعرض الملاعب للحجز",
+    "bookingNumber": "رقم الحجز:",
+    "totalLabel": "الإجمالي:",
+    "depositLabel": "المقدم:",
+    "fineLabel": "غرامة عدم حضور:",
+    "currency": "ج.م",
+    "receiptBtn": "الإيصال",
+    "cancelBtn": "إلغاء الحجز",
+    "confirmCancelReturn": "تأكيد الإلغاء (يُرد المقدم)",
+    "confirmCancelForfeit": "تأكيد الإلغاء (يُصادر المقدم — أقل من ٥ ساعات)",
+    "keepBookingBtn": "تراجع",
+    "cancelling": "جارٍ الإلغاء...",
+    "cancelledReturnMsg": "تم إلغاء الحجز بنجاح وتم رد المقدم (الإلغاء قبل الموعد بـ ٥ ساعات أو أكثر).",
+    "cancelledForfeitMsg": "تم إلغاء الحجز ومصادرة المقدم (الإلغاء قبل الموعد بأقل من ٥ ساعات).",
+    "status": {
+      "CONFIRMED": "مؤكد",
+      "COMPLETED": "مكتمل",
+      "CANCELLED": "ملغي",
+      "NO_SHOW": "عدم حضور"
+    },
+    "depositStatus": {
+      "PAID": "مدفوع",
+      "RETURNED": "مسترد",
+      "FORFEITED": "مصادر"
+    }
   },
   "errors": {
     "VALIDATION_ERROR": "يرجى مراجعة البيانات المدخلة.",
@@ -347,6 +383,9 @@
     "PAYMENT_FAILED": "فشلت عملية الدفع (محاكاة). لم يتم إنشاء أي حجز ولا يزال الموعد متاحاً.",
     "INVALID_BOOKING_ID": "رقم الحجز غير صالح.",
     "BOOKING_NOT_FOUND": "لم يتم العثور على الحجز.",
+    "ALREADY_CANCELLED": "هذا الحجز ملغي بالفعل.",
+    "CANCELLATION_PAST_START": "لا يمكن إلغاء الحجز بعد بدء موعده.",
+    "BOOKING_NOT_CANCELLABLE": "لا يمكن إلغاء هذا الحجز.",
     "NETWORK_ERROR": "تعذر الاتصال بالخادم. حاول مرة أخرى."
   }
 }

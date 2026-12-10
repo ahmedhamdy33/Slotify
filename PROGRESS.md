@@ -10,7 +10,7 @@ Repository: `ahmedhamdy33/Slotify`
 - [x] **Phase 3: Frontend shell**
 - [x] **Phase 4: Court discovery**
 - [x] **Phase 5: Booking and simulated payment**
-- [ ] **Phase 6: My Bookings, cancellation and booking history**
+- [x] **Phase 6: My Bookings, cancellation and booking history**
 - [ ] **Phase 7: Court Owner dashboard**
 - [ ] **Phase 8: Admin dashboard**
 - [ ] **Phase 9: Notifications**
@@ -184,6 +184,29 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Test Results
 - `npm test`: 35/35 passing across 6 suites (6 Phase 5 booking/payment/race/receipt tests + 4 Phase 4 court discovery tests + 14 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 6: My Bookings, cancellation and booking history — Done
+
+### Files Created / Updated
+- `server/services/bookingService.js` (added `completeFinishedBookings`, `listPlayerBookings` separating upcoming vs past history `FR-24`, and `cancelPlayerBooking` enforcing the 5-hour `RETURNED`/`FORFEITED` deposit rule and refusal after start `FR-25`–`FR-28`)
+- `server/services/emailService.js` (added `sendBookingCancellationEmail`, `FR-49`)
+- `server/routes/bookings.js` (`GET /api/bookings`, `GET /api/bookings/my`, `POST /api/bookings/:id/cancel`)
+- `public/my-bookings.html`, `public/js/my-bookings.js` (`My Bookings` page showing upcoming reservations with inline 5-hour deposit-outcome cancellation confirmation and past/cancelled history)
+- `public/js/layout.js` (linked Player `My Bookings` navigation to `/my-bookings.html`)
+- `public/receipt.html` (added `View My Bookings` shortcut)
+- `public/css/styles.css` (booking status tags and cancellation action styles)
+- `public/i18n/ar.json`, `public/i18n/en.json` (bilingual `myBookings` section and cancellation error codes)
+- `tests/my-bookings.test.js` (injectable-clock gate tests for 6-hour `RETURNED`, 4-hour `FORFEITED`, refusal after start, slot release, and `COMPLETED` transition)
+- `tests/frontend-shell.test.js` (included `/my-bookings.html`, `/js/my-bookings.js`, and `myBookings` i18n parity)
+
+### Test Results
+- `npm test`: 39/39 passing across 7 suites (3 Phase 6 My Bookings/cancellation/completion tests + 6 Phase 5 booking/payment/race tests + 4 Phase 4 court discovery tests + 15 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
 
 ### Known Issues
 - None.

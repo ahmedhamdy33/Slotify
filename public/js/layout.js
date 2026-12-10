@@ -40,7 +40,7 @@
     return [
       { href: '/', labelKey: 'nav.home' },
       { href: '/search.html', labelKey: 'nav.courts' },
-      { href: '/profile.html#bookings', labelKey: 'nav.myBookings' },
+      { href: '/my-bookings.html', labelKey: 'nav.myBookings' },
       { href: '/profile.html', labelKey: 'nav.profile' },
       { href: '/about.html', labelKey: 'nav.about' }
     ];

@@ -5,6 +5,8 @@ const {
   BookingError,
   getBookingQuote,
   createOnlineBooking,
+  listPlayerBookings,
+  cancelPlayerBooking,
   getBookingReceipt
 } = require('../services/bookingService');
 
@@ -42,6 +44,22 @@ router.get('/quote', requireRole('PLAYER'), quoteHandler);
 router.post('/quote', requireRole('PLAYER'), quoteHandler);
 
 /**
+ * FR-24: List authenticated player's upcoming and past bookings
+ * (auto-transitioning finished CONFIRMED bookings to COMPLETED).
+ */
+async function listMyBookingsHandler(req, res, next) {
+  try {
+    const data = await listPlayerBookings({ playerId: req.user.id });
+    return res.status(200).json(data);
+  } catch (err) {
+    return handleBookingRouteError(err, res, next);
+  }
+}
+
+router.get('/', requireRole('PLAYER'), listMyBookingsHandler);
+router.get('/my', requireRole('PLAYER'), listMyBookingsHandler);
+
+/**
  * FR-16 to FR-21: Create a booking with simulated payment (CARD, VODAFONE_CASH, INSTAPAY, FAWRY).
  * On SUCCESS, creates booking (CONFIRMED) + payment (SUCCESS) in one transaction and emails confirmation.
  * On FAILURE, creates no booking row and keeps the slot free.
@@ -65,6 +83,36 @@ router.post('/', requireRole('PLAYER'), async (req, res, next) => {
 
     return res.status(201).json({
       message: 'Booking confirmed successfully',
+      booking
+    });
+  } catch (err) {
+    return handleBookingRouteError(err, res, next);
+  }
+});
+
+/**
+ * FR-25 to FR-28, FR-49: Cancel a player's upcoming booking enforcing the 5-hour deposit rule
+ * and dispatch a cancellation notification email.
+ */
+router.post('/:id/cancel', requireRole('PLAYER'), async (req, res, next) => {
+  try {
+    const booking = await cancelPlayerBooking({
+      identifier: req.params.id,
+      player: req.user
+    });
+
+    try {
+      await emailService.sendBookingCancellationEmail({
+        to: req.user.email,
+        name: req.user.name,
+        booking
+      });
+    } catch (mailErr) {
+      console.error('Failed to send booking cancellation email:', mailErr.message);
+    }
+
+    return res.status(200).json({
+      message: 'Booking cancelled successfully',
       booking
     });
   } catch (err) {

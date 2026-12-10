@@ -300,8 +300,44 @@
     "remainingAmount": "Remaining amount at venue",
     "currency": "EGP",
     "printBtn": "Print / Save as PDF",
+    "myBookingsBtn": "View My Bookings",
     "browseMoreBtn": "Book another court",
     "emailSentNote": "A confirmation email has been sent to your registered email address."
+  },
+  "myBookings": {
+    "title": "My Bookings — Slotify",
+    "heading": "My Bookings",
+    "subtitle": "Manage your upcoming reservations and review your past and cancelled booking history.",
+    "playerOnly": "My Bookings is available to Player accounts only.",
+    "upcomingHeading": "Upcoming Bookings",
+    "upcomingEmpty": "You have no upcoming court bookings.",
+    "pastHeading": "Past & Cancelled History",
+    "pastEmpty": "You have no past bookings yet.",
+    "browseCta": "Browse courts to book",
+    "bookingNumber": "Booking #:",
+    "totalLabel": "Total:",
+    "depositLabel": "Deposit:",
+    "fineLabel": "No-show fine:",
+    "currency": "EGP",
+    "receiptBtn": "Receipt",
+    "cancelBtn": "Cancel booking",
+    "confirmCancelReturn": "Confirm cancel (Deposit returned)",
+    "confirmCancelForfeit": "Confirm cancel (Deposit forfeited < 5h)",
+    "keepBookingBtn": "Keep booking",
+    "cancelling": "Cancelling...",
+    "cancelledReturnMsg": "Booking cancelled. Your 15% deposit has been returned (>= 5 hours before start).",
+    "cancelledForfeitMsg": "Booking cancelled. Your 15% deposit was forfeited (< 5 hours before start).",
+    "status": {
+      "CONFIRMED": "CONFIRMED",
+      "COMPLETED": "COMPLETED",
+      "CANCELLED": "CANCELLED",
+      "NO_SHOW": "NO_SHOW"
+    },
+    "depositStatus": {
+      "PAID": "PAID",
+      "RETURNED": "RETURNED",
+      "FORFEITED": "FORFEITED"
+    }
   },
   "errors": {
     "VALIDATION_ERROR": "Please check the entered fields.",
@@ -347,6 +383,9 @@
     "PAYMENT_FAILED": "Simulated payment failed. No booking was created and the slot remains free.",
     "INVALID_BOOKING_ID": "Invalid booking identifier.",
     "BOOKING_NOT_FOUND": "Booking not found.",
+    "ALREADY_CANCELLED": "This booking is already cancelled.",
+    "CANCELLATION_PAST_START": "Cancellation is not allowed after the booking start time.",
+    "BOOKING_NOT_CANCELLABLE": "This booking cannot be cancelled.",
     "NETWORK_ERROR": "Could not reach the server. Please try again."
   }
 }

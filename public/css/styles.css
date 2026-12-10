@@ -1410,3 +1410,42 @@ a:hover {
     padding: 1rem;
   }
 }
+
+
+/* ==================== Phase 6: My Bookings & Cancellation ==================== */
+
+.btn--danger {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background-color: #991b1b;
+  color: #ffffff;
+}
+
+.status-tag--CONFIRMED {
+  background-color: var(--success-bg);
+  color: var(--turf);
+  border-color: var(--turf);
+}
+
+.status-tag--COMPLETED {
+  background-color: var(--floodlight);
+  color: #ffffff;
+  border-color: var(--floodlight);
+}
+
+.status-tag--CANCELLED,
+.status-tag--NO_SHOW {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.booking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}

@@ -135,6 +135,46 @@ async function sendBookingConfirmationEmail({ to, name, booking }) {
 }
 
 /**
+ * FR-25 to FR-28, FR-49: Send booking cancellation email indicating deposit outcome.
+ *
+ * @param {{ to: string, name: string, booking: object }} params
+ */
+async function sendBookingCancellationEmail({ to, name, booking }) {
+  const subject = `Slotify — Booking Cancelled (${booking.bookingNumber})`;
+  const depositOutcome =
+    booking.depositStatus === 'RETURNED'
+      ? `Deposit Status: RETURNED (${booking.depositAmount.toFixed(2)} EGP — cancelled >= 5 hours before start)`
+      : `Deposit Status: FORFEITED (${booking.depositAmount.toFixed(2)} EGP — cancelled < 5 hours before start)`;
+
+  const text = [
+    `Hello ${name},`,
+    '',
+    'Your Slotify booking has been CANCELLED.',
+    `Booking Number: ${booking.bookingNumber}`,
+    `Court: ${booking.courtName} (${booking.venueName})`,
+    `Date: ${booking.date}`,
+    `Time: ${booking.startTime} - ${booking.endTime} (Africa/Cairo)`,
+    depositOutcome,
+    '',
+    'The time slot has been released.'
+  ].join('\n');
+
+  const html = `
+    <p>Hello ${name},</p>
+    <p>Your Slotify booking has been <strong>CANCELLED</strong>.</p>
+    <ul>
+      <li><strong>Booking Number:</strong> ${booking.bookingNumber}</li>
+      <li><strong>Court:</strong> ${booking.courtName} (${booking.venueName})</li>
+      <li><strong>Date:</strong> ${booking.date}</li>
+      <li><strong>Time:</strong> ${booking.startTime} - ${booking.endTime} (Africa/Cairo)</li>
+      <li><strong>${depositOutcome}</strong></li>
+    </ul>
+  `;
+
+  return sendEmail({ to, subject, text, html });
+}
+
+/**
  * Retrieve captured emails from the in-memory outbox (used for verification in tests).
  *
  * @param {string} [to]
@@ -158,6 +198,7 @@ module.exports = {
   sendEmail,
   sendOtpEmail,
   sendBookingConfirmationEmail,
+  sendBookingCancellationEmail,
   getOutbox,
   clearOutbox
 };

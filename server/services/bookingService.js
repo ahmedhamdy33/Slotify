@@ -13,6 +13,7 @@ const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_HHMM_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const END_TIME_HHMM_REGEX = /^(?:([01]\d|2[0-3]):([0-5]\d)|24:00)$/;
 const ONE_HOUR_MS = 60 * 60 * 1000;
+const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const VALID_PAYMENT_METHODS = new Set(['CARD', 'VODAFONE_CASH', 'INSTAPAY', 'FAWRY']);
@@ -519,81 +520,60 @@ async function createOnlineBooking({ player, payload }) {
   }
 }
 
+const BOOKING_DETAILS_SELECT = `
+  SELECT
+    b.id,
+    b.booking_number,
+    b.court_id,
+    b.player_id,
+    b.start_at,
+    b.end_at,
+    b.status,
+    b.source,
+    b.customer_name,
+    b.customer_phone,
+    b.price_per_hour,
+    b.total_price,
+    b.deposit_amount,
+    b.deposit_status,
+    b.fine_amount,
+    b.created_at,
+    b.cancelled_at,
+    c.name AS court_name,
+    c.name_ar AS court_name_ar,
+    s.name AS sport_name,
+    s.name_ar AS sport_name_ar,
+    v.owner_id,
+    v.name AS venue_name,
+    v.name_ar AS venue_name_ar,
+    v.address AS venue_address,
+    a.name AS area_name,
+    a.name_ar AS area_name_ar,
+    p.id AS payment_id,
+    p.method AS payment_method,
+    p.status AS payment_status,
+    p.paid_at
+  FROM bookings b
+  INNER JOIN courts c ON c.id = b.court_id
+  INNER JOIN sports s ON s.id = c.sport_id
+  INNER JOIN venues v ON v.id = c.venue_id
+  INNER JOIN areas a ON a.id = v.area_id
+  LEFT JOIN LATERAL (
+    SELECT id, method, status, paid_at
+    FROM payments
+    WHERE booking_id = b.id
+    ORDER BY id DESC
+    LIMIT 1
+  ) p ON TRUE
+`;
+
 /**
- * FR-22, FR-23: Retrieve a booking receipt by numeric ID or booking_number,
- * enforcing authorization (player who owns it, court's venue owner, or admin).
+ * Serialize a joined booking database row into the public API representation.
  *
- * @param {{ identifier: string, requester: object }} params
+ * @param {object} row
+ * @param {Date} [now]
  */
-async function getBookingReceipt({ identifier, requester }) {
-  const raw = String(identifier || '').trim();
-  if (!raw) {
-    throw new BookingError(400, 'INVALID_BOOKING_ID', 'Booking identifier is required');
-  }
-
-  const isNumericId = /^\d+$/.test(raw);
-  const res = await query(
-    `SELECT
-       b.id,
-       b.booking_number,
-       b.court_id,
-       b.player_id,
-       b.start_at,
-       b.end_at,
-       b.status,
-       b.source,
-       b.customer_name,
-       b.customer_phone,
-       b.price_per_hour,
-       b.total_price,
-       b.deposit_amount,
-       b.deposit_status,
-       b.fine_amount,
-       b.created_at,
-       c.name AS court_name,
-       c.name_ar AS court_name_ar,
-       s.name AS sport_name,
-       s.name_ar AS sport_name_ar,
-       v.owner_id,
-       v.name AS venue_name,
-       v.name_ar AS venue_name_ar,
-       v.address AS venue_address,
-       a.name AS area_name,
-       a.name_ar AS area_name_ar,
-       p.id AS payment_id,
-       p.method AS payment_method,
-       p.status AS payment_status,
-       p.paid_at
-     FROM bookings b
-     INNER JOIN courts c ON c.id = b.court_id
-     INNER JOIN sports s ON s.id = c.sport_id
-     INNER JOIN venues v ON v.id = c.venue_id
-     INNER JOIN areas a ON a.id = v.area_id
-     LEFT JOIN LATERAL (
-       SELECT id, method, status, paid_at
-       FROM payments
-       WHERE booking_id = b.id
-       ORDER BY id DESC
-       LIMIT 1
-     ) p ON TRUE
-     WHERE ${isNumericId ? 'b.id = $1' : 'UPPER(b.booking_number) = UPPER($1)'}
-     LIMIT 1`,
-    [isNumericId ? Number(raw) : raw]
-  );
-
-  if (res.rows.length === 0) {
-    throw new BookingError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
-  }
-
-  const row = res.rows[0];
-  const isPlayerOwner = requester.role === 'PLAYER' && row.player_id === requester.id;
-  const isVenueOwner = requester.role === 'OWNER' && row.owner_id === requester.id;
-  const isAdmin = requester.role === 'ADMIN';
-
-  if (!isPlayerOwner && !isVenueOwner && !isAdmin) {
-    throw new BookingError(403, 'FORBIDDEN', 'You do not have permission to view this booking');
-  }
-
+function serializeBookingRow(row, now = clock.now()) {
   const startDate = new Date(row.start_at);
   const endDate = new Date(row.end_at);
   const sp = getCairoParts(startDate);
@@ -602,6 +582,7 @@ async function getBookingReceipt({ identifier, requester }) {
   const totalPrice = roundCurrency(row.total_price);
   const depositAmount = roundCurrency(row.deposit_amount);
   const remainingAmount = roundCurrency(totalPrice - depositAmount);
+  const remainingBeforeStartMs = startDate.getTime() - now.getTime();
 
   return {
     id: row.id,
@@ -626,13 +607,208 @@ async function getBookingReceipt({ identifier, requester }) {
     totalPrice,
     depositAmount,
     remainingAmount,
+    fineAmount: roundCurrency(row.fine_amount || 0),
     status: row.status,
     depositStatus: row.deposit_status,
+    canCancel: row.status === 'CONFIRMED' && remainingBeforeStartMs > 0,
+    willReturnDeposit: row.status === 'CONFIRMED' && remainingBeforeStartMs >= FIVE_HOURS_MS,
     paymentMethod: row.payment_method || null,
     paymentStatus: row.payment_status || null,
     paidAt: row.paid_at || null,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    cancelledAt: row.cancelled_at || null
   };
+}
+
+/**
+ * Mark finished CONFIRMED bookings (end_at <= now) as COMPLETED using the injectable clock.
+ * Can be scoped to a player, court, or single booking so test clocks never affect unrelated rows.
+ *
+ * @param {{ now?: Date, playerId?: number, courtId?: number, bookingId?: number, bookingNumber?: string }} [options]
+ * @returns {Promise<number>} Number of bookings transitioned to COMPLETED.
+ */
+async function completeFinishedBookings(options = {}) {
+  const now = options.now || clock.now();
+  const conditions = [`status = 'CONFIRMED'`, `end_at <= $1`];
+  const params = [now];
+
+  if (options.playerId) {
+    params.push(options.playerId);
+    conditions.push(`player_id = $${params.length}`);
+  }
+  if (options.courtId) {
+    params.push(options.courtId);
+    conditions.push(`court_id = $${params.length}`);
+  }
+  if (options.bookingId) {
+    params.push(options.bookingId);
+    conditions.push(`id = $${params.length}`);
+  }
+  if (options.bookingNumber) {
+    params.push(options.bookingNumber);
+    conditions.push(`UPPER(booking_number) = UPPER($${params.length})`);
+  }
+
+  const res = await query(
+    `UPDATE bookings
+     SET status = 'COMPLETED'
+     WHERE ${conditions.join(' AND ')}`,
+    params
+  );
+  return res.rowCount || 0;
+}
+
+/**
+ * FR-24: List a player's upcoming (CONFIRMED) and past (COMPLETED, CANCELLED, NO_SHOW) bookings.
+ *
+ * @param {{ playerId: number }} params
+ */
+async function listPlayerBookings({ playerId }) {
+  const now = clock.now();
+  await completeFinishedBookings({ now, playerId });
+
+  const res = await query(
+    `${BOOKING_DETAILS_SELECT}
+     WHERE b.player_id = $1
+     ORDER BY b.start_at DESC, b.id DESC`,
+    [playerId]
+  );
+
+  const bookings = res.rows.map((r) => serializeBookingRow(r, now));
+  const upcoming = bookings
+    .filter((b) => b.status === 'CONFIRMED')
+    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+  const past = bookings.filter((b) => b.status !== 'CONFIRMED');
+
+  return {
+    now: now.toISOString(),
+    upcoming,
+    past,
+    bookings
+  };
+}
+
+/**
+ * FR-25 to FR-28: Cancel an upcoming CONFIRMED booking before its start time.
+ * - >= 5 hours remaining -> depositStatus becomes RETURNED
+ * - < 5 hours remaining -> depositStatus becomes FORFEITED
+ * - At or after start time -> refused with HTTP 400
+ *
+ * @param {{ identifier: string, player: object }} params
+ */
+async function cancelPlayerBooking({ identifier, player }) {
+  const raw = String(identifier || '').trim();
+  if (!raw) {
+    throw new BookingError(400, 'INVALID_BOOKING_ID', 'Booking identifier is required');
+  }
+
+  const now = clock.now();
+  const isNumericId = /^\d+$/.test(raw);
+
+  return withTransaction(async (client) => {
+    const lockRes = await client.query(
+      `SELECT id, player_id, start_at, end_at, status
+       FROM bookings
+       WHERE ${isNumericId ? 'id = $1' : 'UPPER(booking_number) = UPPER($1)'}
+       FOR UPDATE`,
+      [isNumericId ? Number(raw) : raw]
+    );
+
+    if (lockRes.rows.length === 0) {
+      throw new BookingError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
+    }
+
+    const target = lockRes.rows[0];
+    if (target.player_id !== player.id) {
+      throw new BookingError(403, 'FORBIDDEN', 'You can only cancel your own bookings');
+    }
+
+    if (target.status === 'CANCELLED') {
+      throw new BookingError(400, 'ALREADY_CANCELLED', 'This booking is already cancelled');
+    }
+
+    const startDate = new Date(target.start_at);
+    const remainingMs = startDate.getTime() - now.getTime();
+
+    if (remainingMs <= 0) {
+      throw new BookingError(
+        400,
+        'CANCELLATION_PAST_START',
+        'Cancellation is not allowed after the booking start time'
+      );
+    }
+
+    if (target.status !== 'CONFIRMED') {
+      throw new BookingError(
+        400,
+        'BOOKING_NOT_CANCELLABLE',
+        'Only confirmed upcoming bookings can be cancelled'
+      );
+    }
+
+    const nextDepositStatus = remainingMs >= FIVE_HOURS_MS ? 'RETURNED' : 'FORFEITED';
+
+    await client.query(
+      `UPDATE bookings
+       SET status = 'CANCELLED',
+           deposit_status = $1,
+           cancelled_at = $2
+       WHERE id = $3`,
+      [nextDepositStatus, now, target.id]
+    );
+
+    const updatedRes = await client.query(
+      `${BOOKING_DETAILS_SELECT}
+       WHERE b.id = $1
+       LIMIT 1`,
+      [target.id]
+    );
+
+    return serializeBookingRow(updatedRes.rows[0], now);
+  });
+}
+
+/**
+ * FR-22, FR-23: Retrieve a booking receipt by numeric ID or booking_number,
+ * enforcing authorization (player who owns it, court's venue owner, or admin).
+ *
+ * @param {{ identifier: string, requester: object }} params
+ */
+async function getBookingReceipt({ identifier, requester }) {
+  const raw = String(identifier || '').trim();
+  if (!raw) {
+    throw new BookingError(400, 'INVALID_BOOKING_ID', 'Booking identifier is required');
+  }
+
+  const now = clock.now();
+  const isNumericId = /^\d+$/.test(raw);
+  if (isNumericId) {
+    await completeFinishedBookings({ now, bookingId: Number(raw) });
+  } else {
+    await completeFinishedBookings({ now, bookingNumber: raw });
+  }
+
+  const res = await query(
+    `${BOOKING_DETAILS_SELECT}
+     WHERE ${isNumericId ? 'b.id = $1' : 'UPPER(b.booking_number) = UPPER($1)'}
+     LIMIT 1`,
+    [isNumericId ? Number(raw) : raw]
+  );
+
+  if (res.rows.length === 0) {
+    throw new BookingError(404, 'BOOKING_NOT_FOUND', 'Booking not found');
+  }
+
+  const row = res.rows[0];
+  const isPlayerOwner = requester.role === 'PLAYER' && row.player_id === requester.id;
+  const isVenueOwner = requester.role === 'OWNER' && row.owner_id === requester.id;
+  const isAdmin = requester.role === 'ADMIN';
+
+  if (!isPlayerOwner && !isVenueOwner && !isAdmin) {
+    throw new BookingError(403, 'FORBIDDEN', 'You do not have permission to view this booking');
+  }
+
+  return serializeBookingRow(row, now);
 }
 
 module.exports = {
@@ -641,5 +817,8 @@ module.exports = {
   resolveBookingWindow,
   getBookingQuote,
   createOnlineBooking,
+  completeFinishedBookings,
+  listPlayerBookings,
+  cancelPlayerBooking,
   getBookingReceipt
 };
