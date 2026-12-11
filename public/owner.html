@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة مالك الملعب — سلوتيفاي</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="owner.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <div class="section-header">
+      <div>
+        <h1 data-i18n="owner.heading"></h1>
+        <p class="section-sub" data-i18n="owner.subtitle"></p>
+      </div>
+    </div>
+
+    <div id="owner-alert" class="alert hidden" role="alert"></div>
+
+    <div id="owner-dashboard" class="hidden">
+      <div class="dash-tabs" role="tablist">
+        <button type="button" class="sport-tab is-active" data-owner-tab="venues" data-i18n="owner.tabVenues"></button>
+        <button type="button" class="sport-tab" data-owner-tab="bookings" data-i18n="owner.tabBookings"></button>
+        <button type="button" class="sport-tab" data-owner-tab="closed" data-i18n="owner.tabClosed"></button>
+        <button type="button" class="sport-tab" data-owner-tab="revenue" data-i18n="owner.tabRevenue"></button>
+        <button type="button" class="sport-tab" data-owner-tab="reviews" data-i18n="owner.tabReviews"></button>
+      </div>
+
+      <!-- Tab 1: Venues & Courts -->
+      <section id="tab-venues" class="dash-grid">
+        <div class="dash-grid dash-grid--2">
+          <form id="create-venue-form" class="dash-card form-stack">
+            <h2 data-i18n="owner.addVenueTitle"></h2>
+            <div class="form-field">
+              <label for="venue-name" data-i18n="owner.venueName"></label>
+              <input id="venue-name" name="name" type="text" required>
+            </div>
+            <div class="form-field">
+              <label for="venue-area" data-i18n="owner.area"></label>
+              <select id="venue-area" name="areaId" required></select>
+            </div>
+            <div class="form-field">
+              <label for="venue-address" data-i18n="owner.address"></label>
+              <input id="venue-address" name="address" type="text" required>
+            </div>
+            <button type="submit" class="btn btn--primary" data-i18n="owner.addVenueBtn"></button>
+          </form>
+
+          <form id="create-court-form" class="dash-card form-stack">
+            <h2 data-i18n="owner.addCourtTitle"></h2>
+            <div class="form-field">
+              <label for="court-venue" data-i18n="owner.venue"></label>
+              <select id="court-venue" name="venueId" required></select>
+            </div>
+            <div class="form-field">
+              <label for="court-sport" data-i18n="owner.sport"></label>
+              <select id="court-sport" name="sportId" required></select>
+            </div>
+            <div class="form-field">
+              <label for="court-name" data-i18n="owner.courtName"></label>
+              <input id="court-name" name="name" type="text" required>
+            </div>
+            <div class="form-field">
+              <label for="court-price" data-i18n="owner.pricePerHour"></label>
+              <input id="court-price" name="pricePerHour" type="number" min="1" step="10" class="tabular" required>
+            </div>
+            <div class="dash-grid dash-grid--2">
+              <div class="form-field">
+                <label for="court-open" data-i18n="owner.openTime"></label>
+                <input id="court-open" name="openTime" type="time" value="08:00" required>
+              </div>
+              <div class="form-field">
+                <label for="court-close" data-i18n="owner.closeTime"></label>
+                <input id="court-close" name="closeTime" type="time" value="23:00" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--primary" data-i18n="owner.addCourtBtn"></button>
+          </form>
+        </div>
+
+        <div id="owner-venues-list" class="dash-grid"></div>
+      </section>
+
+      <!-- Tab 2: Bookings & Manual Walk-in -->
+      <section id="tab-bookings" class="dash-grid hidden">
+        <form id="manual-booking-form" class="dash-card form-stack">
+          <h2 data-i18n="owner.manualBookingTitle"></h2>
+          <div class="dash-grid dash-grid--2">
+            <div class="form-field">
+              <label for="manual-court" data-i18n="owner.court"></label>
+              <select id="manual-court" name="courtId" required></select>
+            </div>
+            <div class="form-field">
+              <label for="manual-date" data-i18n="owner.date"></label>
+              <input id="manual-date" name="date" type="date" required>
+            </div>
+            <div class="form-field">
+              <label for="manual-start" data-i18n="owner.startTime"></label>
+              <input id="manual-start" name="startTime" type="time" step="1800" value="18:00" required>
+            </div>
+            <div class="form-field">
+              <label for="manual-duration" data-i18n="owner.duration"></label>
+              <select id="manual-duration" name="durationMinutes">
+                <option value="30">30</option>
+                <option value="60" selected>60</option>
+                <option value="90">90</option>
+                <option value="120">120</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="manual-cname" data-i18n="owner.customerName"></label>
+              <input id="manual-cname" name="customerName" type="text" required>
+            </div>
+            <div class="form-field">
+              <label for="manual-cphone" data-i18n="owner.customerPhone"></label>
+              <input id="manual-cphone" name="customerPhone" type="tel" class="tabular" placeholder="01012345678" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary" data-i18n="owner.addManualBtn"></button>
+        </form>
+
+        <div class="dash-card">
+          <h2 data-i18n="owner.bookingsFilterTitle"></h2>
+          <form id="owner-bookings-filter" class="filter-actions" style="margin-bottom:1rem;">
+            <input id="filter-b-date" name="date" type="date">
+            <select id="filter-b-status" name="status">
+              <option value="" data-i18n="owner.allStatuses"></option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="CANCELLED">CANCELLED</option>
+              <option value="NO_SHOW">NO_SHOW</option>
+            </select>
+            <button type="submit" class="btn btn--dark" data-i18n="owner.filterBtn"></button>
+          </form>
+          <div id="owner-bookings-list" class="court-timetable"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Closed Periods -->
+      <section id="tab-closed" class="dash-grid hidden">
+        <form id="closed-period-form" class="dash-card form-stack">
+          <h2 data-i18n="owner.addClosedTitle"></h2>
+          <div class="dash-grid dash-grid--2">
+            <div class="form-field">
+              <label for="closed-court" data-i18n="owner.court"></label>
+              <select id="closed-court" name="courtId" required></select>
+            </div>
+            <div class="form-field">
+              <label for="closed-date" data-i18n="owner.date"></label>
+              <input id="closed-date" name="date" type="date" required>
+            </div>
+            <div class="form-field">
+              <label for="closed-start" data-i18n="owner.startTime"></label>
+              <input id="closed-start" name="startTime" type="time" value="12:00" required>
+            </div>
+            <div class="form-field">
+              <label for="closed-end" data-i18n="owner.endTime"></label>
+              <input id="closed-end" name="endTime" type="time" value="14:00" required>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="closed-reason" data-i18n="owner.reason"></label>
+            <input id="closed-reason" name="reason" type="text">
+          </div>
+          <button type="submit" class="btn btn--primary" data-i18n="owner.addClosedBtn"></button>
+        </form>
+
+        <div id="owner-closed-list" class="court-timetable"></div>
+      </section>
+
+      <!-- Tab 4: Revenue Report (Chart.js CDN allowed for revenue report only) -->
+      <section id="tab-revenue" class="dash-grid hidden">
+        <div class="dash-card">
+          <div class="filter-actions" style="margin-top:0; margin-bottom:1rem;">
+            <button type="button" class="sport-tab" data-rev-period="day" data-i18n="owner.periodDay"></button>
+            <button type="button" class="sport-tab" data-rev-period="week" data-i18n="owner.periodWeek"></button>
+            <button type="button" class="sport-tab is-active" data-rev-period="month" data-i18n="owner.periodMonth"></button>
+          </div>
+
+          <div class="kpi-grid tabular">
+            <div class="kpi-box">
+              <div class="kpi-label" data-i18n="owner.grossLabel"></div>
+              <div id="rev-gross" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" data-i18n="owner.commissionLabel"></div>
+              <div id="rev-commission" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" data-i18n="owner.netLabel"></div>
+              <div id="rev-net" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" data-i18n="owner.bookingsCountLabel"></div>
+              <div id="rev-count" class="kpi-value">0</div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="owner-revenue-chart"></canvas>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table tabular">
+              <thead>
+                <tr>
+                  <th data-i18n="owner.court"></th>
+                  <th data-i18n="owner.bookingsCountLabel"></th>
+                  <th data-i18n="owner.grossLabel"></th>
+                  <th data-i18n="owner.commissionLabel"></th>
+                  <th data-i18n="owner.netLabel"></th>
+                </tr>
+              </thead>
+              <tbody id="rev-court-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: Reviews & Complaints -->
+      <section id="tab-reviews" class="dash-grid dash-grid--2 hidden">
+        <div class="dash-card">
+          <h2 data-i18n="owner.reviewsTitle"></h2>
+          <div id="owner-reviews-list"></div>
+        </div>
+
+        <div class="dash-card form-stack">
+          <h2 data-i18n="owner.complaintsTitle"></h2>
+          <form id="owner-complaint-form" class="form-stack">
+            <div class="form-field">
+              <label for="comp-subject" data-i18n="owner.complaintSubject"></label>
+              <input id="comp-subject" name="subject" type="text" required>
+            </div>
+            <div class="form-field">
+              <label for="comp-desc" data-i18n="owner.complaintDesc"></label>
+              <textarea id="comp-desc" name="description" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary" data-i18n="owner.submitComplaintBtn"></button>
+          </form>
+
+          <h3 data-i18n="owner.myComplaintsTitle"></h3>
+          <div id="owner-complaints-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/owner.js" defer></script>
+</body>
+</html>

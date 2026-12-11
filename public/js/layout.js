@@ -21,7 +21,7 @@
     if (user.role === 'OWNER') {
       return [
         { href: '/', labelKey: 'nav.home' },
-        { href: '/profile.html#owner', labelKey: 'nav.ownerDashboard' },
+        { href: '/owner.html', labelKey: 'nav.ownerDashboard' },
         { href: '/profile.html', labelKey: 'nav.profile' },
         { href: '/about.html', labelKey: 'nav.about' }
       ];

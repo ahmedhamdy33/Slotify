@@ -23,6 +23,7 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
     '/payment.html',
     '/receipt.html',
     '/my-bookings.html',
+    '/owner.html',
     '/login.html',
     '/register.html',
     '/otp.html',
@@ -63,6 +64,7 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
     assert.deepEqual(Object.keys(ar.payment).sort(), Object.keys(en.payment).sort());
     assert.deepEqual(Object.keys(ar.receipt).sort(), Object.keys(en.receipt).sort());
     assert.deepEqual(Object.keys(ar.myBookings).sort(), Object.keys(en.myBookings).sort());
+    assert.deepEqual(Object.keys(ar.owner).sort(), Object.keys(en.owner).sort());
     assert.deepEqual(Object.keys(ar.errors).sort(), Object.keys(en.errors).sort());
     assert.deepEqual(Object.keys(ar.home.sportsList).sort(), Object.keys(en.home.sportsList).sort());
     assert.equal(ar.home.sampleCourts.length, en.home.sampleCourts.length);
@@ -83,6 +85,7 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
       '/js/payment.js',
       '/js/receipt.js',
       '/js/my-bookings.js',
+      '/js/owner.js',
       '/js/login.js',
       '/js/register.js',
       '/js/otp.js',

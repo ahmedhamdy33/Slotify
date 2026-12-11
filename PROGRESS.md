@@ -11,7 +11,7 @@ Repository: `ahmedhamdy33/Slotify`
 - [x] **Phase 4: Court discovery**
 - [x] **Phase 5: Booking and simulated payment**
 - [x] **Phase 6: My Bookings, cancellation and booking history**
-- [ ] **Phase 7: Court Owner dashboard**
+- [x] **Phase 7: Court Owner dashboard**
 - [ ] **Phase 8: Admin dashboard**
 - [ ] **Phase 9: Notifications**
 - [ ] **Phase 10: Extra features**
@@ -207,6 +207,29 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Test Results
 - `npm test`: 39/39 passing across 7 suites (3 Phase 6 My Bookings/cancellation/completion tests + 6 Phase 5 booking/payment/race tests + 4 Phase 4 court discovery tests + 15 Phase 3 frontend shell tests + 6 Phase 2 auth tests + 3 Phase 1 database tests + 2 Phase 0 health tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 7: Court Owner dashboard — Done
+
+### Files Created / Updated
+- `server/services/ownerService.js` (venue & court CRUD with `PENDING` status and future-only price/hours updates `FR-31`–`FR-33`, closed periods rejecting overlaps with `CONFIRMED` bookings `FR-34`, manual walk-in bookings `FR-35`, date/status booking filters `FR-36`, `NO_SHOW` marking with 50 EGP fine `FR-29`/`BR-5`, day/week/month revenue report with commission deducted `FR-37`, reviews `FR-38`, soft-delete guard `FR-39`/`BR-11`, and 403 ownership isolation)
+- `server/routes/owner.js` (`requireRole('OWNER')` endpoints under `/api/owner/*`)
+- `server/routes/complaints.js` (`POST /api/complaints`, `GET /api/complaints` for Player and Owner, `FR-47`)
+- `server/app.js` (mounted `/api/owner` and `/api/complaints`)
+- `public/owner.html`, `public/js/owner.js` (Court Owner dashboard with Venues & Courts, Bookings & Walk-ins, Closed Periods, Revenue Report using Chart.js CDN, and Reviews & Complaints tabs)
+- `public/js/layout.js` (linked Court Owner `Owner Dashboard` navigation to `/owner.html`)
+- `public/css/styles.css` (dashboard tabs, KPI grid, data table, and court status badge styles)
+- `public/i18n/ar.json`, `public/i18n/en.json` (bilingual `owner` section and owner error codes)
+- `tests/owner.test.js` (`FR-29`, `FR-31`–`FR-39`, `FR-47`, revenue commission math, and 403 ownership isolation gate tests)
+- `tests/frontend-shell.test.js` (included `/owner.html`, `/js/owner.js`, and `owner` i18n parity)
+
+### Test Results
+- `npm test`: 51/51 passing across 10 suites (3 Phase 7 owner tests + 4 slot-selection tests + 4 email tests + 3 Phase 6 tests + 6 Phase 5 tests + 4 Phase 4 tests + 16 Phase 3 tests + 6 Phase 2 tests + 3 Phase 1 tests + 2 Phase 0 tests).
 
 ### Known Issues
 - None.
