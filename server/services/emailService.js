@@ -1,7 +1,19 @@
 const nodemailer = require('nodemailer');
 
+const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+const EMAIL_TIMEOUT_MS = 10000;
+
 const devOutbox = [];
 const MAX_OUTBOX_SIZE = 100;
+
+/**
+ * Check whether Brevo HTTPS API key is configured.
+ *
+ * @returns {boolean}
+ */
+function isBrevoConfigured() {
+  return Boolean(process.env.BREVO_API_KEY && process.env.BREVO_API_KEY.trim());
+}
 
 /**
  * Check whether real SMTP credentials are configured in environment variables.
@@ -13,7 +25,19 @@ function isSmtpConfigured() {
 }
 
 /**
- * Build a Nodemailer transporter for SMTP or stream/console fallback in dev.
+ * Resolve sender name, email, and formatted header from environment variables.
+ *
+ * @returns {{ name: string, email: string, formatted: string }}
+ */
+function resolveSender() {
+  const email = (process.env.MAIL_FROM_EMAIL && process.env.MAIL_FROM_EMAIL.trim()) || 'noreply@slotify.eg';
+  const name = (process.env.MAIL_FROM_NAME && process.env.MAIL_FROM_NAME.trim()) || 'Slotify';
+  const formatted = process.env.SMTP_FROM || `${name} <${email}>`;
+  return { name, email, formatted };
+}
+
+/**
+ * Build a Nodemailer transporter for SMTP or JSON/console fallback in dev.
  *
  * @returns {import('nodemailer').Transporter}
  */
@@ -24,6 +48,9 @@ function createTransporter() {
       host: process.env.SMTP_HOST.trim(),
       port,
       secure: port === 465,
+      connectionTimeout: EMAIL_TIMEOUT_MS,
+      greetingTimeout: EMAIL_TIMEOUT_MS,
+      socketTimeout: EMAIL_TIMEOUT_MS,
       auth: process.env.SMTP_USER
         ? {
             user: process.env.SMTP_USER,
@@ -38,23 +65,111 @@ function createTransporter() {
 }
 
 /**
- * Send an email using Nodemailer over SMTP, or print it to the console in development
- * when SMTP settings are absent.
+ * Send an email via Brevo HTTPS API with a 10-second AbortSignal timeout.
+ *
+ * @param {{ sender: { name: string, email: string }, to: string, subject: string, text: string, html?: string }} params
+ * @returns {Promise<{ messageId?: string }>}
+ */
+async function sendViaBrevo({ sender, to, subject, text, html }) {
+  const response = await fetch(BREVO_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY.trim(),
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify({
+      sender: { name: sender.name, email: sender.email },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html || text,
+      textContent: text
+    }),
+    signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS)
+  });
+
+  if (!response.ok) {
+    let errorBody = '';
+    try {
+      errorBody = await response.text();
+    } catch {
+      errorBody = '';
+    }
+    const err = new Error(`Brevo API error (${response.status}): ${errorBody || response.statusText}`);
+    err.status = response.status;
+    err.code = 'EMAIL_SEND_FAILED';
+    throw err;
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Send an email via Nodemailer (SMTP or console JSON transport) bounded by a 10-second timeout.
+ *
+ * @param {{ from: string, to: string, subject: string, text: string, html?: string }} mailOptions
+ * @returns {Promise<{ messageId?: string }>}
+ */
+async function sendViaNodemailer(mailOptions) {
+  const transporter = createTransporter();
+  const signal = AbortSignal.timeout(EMAIL_TIMEOUT_MS);
+
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      const timeoutErr = new Error('SMTP email send timed out after 10000ms');
+      timeoutErr.code = 'ETIMEDOUT';
+      reject(timeoutErr);
+    };
+
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+
+    signal.addEventListener('abort', onAbort, { once: true });
+
+    transporter.sendMail(mailOptions).then(
+      (info) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(info);
+      },
+      (err) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(err);
+      }
+    );
+  });
+}
+
+/**
+ * Send an email using:
+ * 1. Brevo HTTPS API (when BREVO_API_KEY is set),
+ * 2. Nodemailer over SMTP (when SMTP_HOST is set),
+ * 3. Console output (development fallback).
  *
  * @param {{ to: string, subject: string, text: string, html?: string }} options
- * @returns {Promise<{ to: string, subject: string, text: string, html?: string, mode: string }>}
+ * @returns {Promise<{ from: string, to: string, subject: string, text: string, html?: string, mode: string, messageId?: string }>}
  */
 async function sendEmail({ to, subject, text, html }) {
-  const from = process.env.SMTP_FROM || 'Slotify <noreply@slotify.eg>';
-  const mailOptions = { from, to, subject, text, html };
-  const transporter = createTransporter();
+  const sender = resolveSender();
+  let mode;
+  let info = {};
 
-  const info = await transporter.sendMail(mailOptions);
-  const mode = isSmtpConfigured() ? 'smtp' : 'console';
-
-  if (mode === 'console') {
+  if (isBrevoConfigured()) {
+    mode = 'brevo';
+    info = await sendViaBrevo({ sender, to, subject, text, html });
+  } else if (isSmtpConfigured()) {
+    mode = 'smtp';
+    info = await sendViaNodemailer({ from: sender.formatted, to, subject, text, html });
+  } else {
+    mode = 'console';
+    info = await sendViaNodemailer({ from: sender.formatted, to, subject, text, html });
     console.log('========== [Slotify Email (Dev Console)] ==========');
-    console.log(`From: ${from}`);
+    console.log(`From: ${sender.formatted}`);
     console.log(`To: ${to}`);
     console.log(`Subject: ${subject}`);
     console.log('--- Body ---');
@@ -62,7 +177,15 @@ async function sendEmail({ to, subject, text, html }) {
     console.log('===================================================');
   }
 
-  const record = { from, to, subject, text, html, mode, messageId: info.messageId };
+  const record = {
+    from: sender.formatted,
+    to,
+    subject,
+    text,
+    html,
+    mode,
+    messageId: info.messageId
+  };
   devOutbox.push(record);
   if (devOutbox.length > MAX_OUTBOX_SIZE) {
     devOutbox.shift();
@@ -194,6 +317,9 @@ function clearOutbox() {
 }
 
 module.exports = {
+  BREVO_ENDPOINT,
+  EMAIL_TIMEOUT_MS,
+  isBrevoConfigured,
   isSmtpConfigured,
   sendEmail,
   sendOtpEmail,

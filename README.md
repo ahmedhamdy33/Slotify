@@ -102,11 +102,14 @@ How the app behaves in production:
 | `SESSION_SECRET` | Yes | Long random string (16+ chars) used to sign session cookies. |
 | `PORT` | Set by Render | Port to listen on. Do not set it manually on Render. |
 | `TZ` | Optional | Defaults to `Africa/Cairo`. |
-| `SMTP_HOST` | Optional* | SMTP server host. *If unset, emails are printed to the server log instead of being sent. |
+| `BREVO_API_KEY` | Recommended on Render | Brevo transactional email API key (HTTPS). Required on hosts like Render free tier that block outbound SMTP ports. |
+| `MAIL_FROM_EMAIL` | Optional | Verified sender email for Brevo / fallback (default `noreply@slotify.eg`). |
+| `MAIL_FROM_NAME` | Optional | Sender display name (default `Slotify`). |
+| `SMTP_HOST` | Optional* | Local SMTP server host (used only if `BREVO_API_KEY` is unset). *If both are unset, emails print to the console. |
 | `SMTP_PORT` | Optional | SMTP port (default `587`; `465` uses TLS). |
 | `SMTP_USER` | Optional | SMTP username. |
 | `SMTP_PASS` | Optional | SMTP password. |
-| `SMTP_FROM` | Optional | Sender, e.g. `Slotify <noreply@slotify.eg>`. |
+| `SMTP_FROM` | Optional | Sender override for SMTP, e.g. `Slotify <noreply@slotify.eg>`. |
 
 Generate a secret with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 
@@ -121,7 +124,7 @@ Generate a secret with: `node -e "console.log(require('crypto').randomBytes(32).
    - **Start Command:** `npm start`
    - **Instance Type:** Free
    - **Health Check Path:** `/api/health`
-5. Under **Environment**, add `NODE_ENV=production`, `DATABASE_URL`, and `SESSION_SECRET` (plus the optional `SMTP_*` variables if you want real emails).
+5. Under **Environment**, add `NODE_ENV=production`, `DATABASE_URL`, and `SESSION_SECRET`. Because Render free web services block outbound SMTP ports, also add `BREVO_API_KEY`, `MAIL_FROM_EMAIL`, and `MAIL_FROM_NAME` for email delivery via Brevo's HTTPS API.
 6. Click **Create Web Service** and wait for the first deploy to go live.
 7. **Create the schema and demo data once.** Open the service **Shell** tab in Render (or run locally with `DATABASE_URL` pointing at the production database) and run:
    ```bash

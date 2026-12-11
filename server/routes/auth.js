@@ -162,11 +162,21 @@ router.post('/register', async (req, res, next) => {
       return { createdUser: user, otp: generatedOtp };
     });
 
-    await emailService.sendOtpEmail({
-      to: cleanEmail,
-      name: cleanName,
-      otp
-    });
+    try {
+      await emailService.sendOtpEmail({
+        to: cleanEmail,
+        name: cleanName,
+        otp
+      });
+    } catch (mailErr) {
+      console.error('Failed to send OTP email during registration:', mailErr);
+      return res.status(503).json({
+        error: 'Account was created, but we could not send the verification email right now. Please try Resend OTP.',
+        code: 'EMAIL_SEND_FAILED',
+        accountCreated: true,
+        user: serializeUser(createdUser)
+      });
+    }
 
     return res.status(201).json({
       message: 'Registration successful. Enter the 6-digit OTP sent to your email.',
@@ -323,11 +333,19 @@ router.post('/resend-otp', async (req, res, next) => {
       return createOtpRecord(client, { userId: user.id, now });
     });
 
-    await emailService.sendOtpEmail({
-      to: user.email,
-      name: user.name,
-      otp
-    });
+    try {
+      await emailService.sendOtpEmail({
+        to: user.email,
+        name: user.name,
+        otp
+      });
+    } catch (mailErr) {
+      console.error('Failed to resend OTP email:', mailErr);
+      return res.status(503).json({
+        error: 'Could not send verification email right now. Please try again shortly.',
+        code: 'EMAIL_SEND_FAILED'
+      });
+    }
 
     return res.status(200).json({
       message: 'A new 6-digit OTP has been sent to your email'

@@ -386,6 +386,7 @@
     "ALREADY_CANCELLED": "This booking is already cancelled.",
     "CANCELLATION_PAST_START": "Cancellation is not allowed after the booking start time.",
     "BOOKING_NOT_CANCELLABLE": "This booking cannot be cancelled.",
+    "EMAIL_SEND_FAILED": "Could not send the verification email right now. If you just registered, your account was created—please use Resend OTP shortly.",
     "NETWORK_ERROR": "Could not reach the server. Please try again."
   }
 }
