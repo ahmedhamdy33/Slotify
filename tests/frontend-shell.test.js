@@ -77,6 +77,7 @@ describe('Phase 3 - Frontend Shell, Bilingual i18n & Assets', () => {
       '/js/layout.js',
       '/js/home.js',
       '/js/search.js',
+      '/js/slot-selection.js',
       '/js/court.js',
       '/js/booking.js',
       '/js/payment.js',

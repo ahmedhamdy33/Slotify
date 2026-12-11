@@ -16,6 +16,8 @@ describe('Phase 6 - My Bookings, 5-Hour Cancellation Rule & Completion (FR-24 to
   let testPlayerEmail;
   let testPlayerMobile;
   let otherPlayerCookie;
+  let savedBrevoKey;
+  let savedSmtpHost;
   const createdBookingIds = [];
 
   /**
@@ -40,6 +42,11 @@ describe('Phase 6 - My Bookings, 5-Hour Cancellation Rule & Completion (FR-24 to
   }
 
   before(async () => {
+    savedBrevoKey = process.env.BREVO_API_KEY;
+    savedSmtpHost = process.env.SMTP_HOST;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.SMTP_HOST;
+
     const courtRes = await query(
       `SELECT id FROM courts WHERE name = 'Padel Court A' AND is_deleted = FALSE LIMIT 1`
     );
@@ -75,6 +82,8 @@ describe('Phase 6 - My Bookings, 5-Hour Cancellation Rule & Completion (FR-24 to
   });
 
   after(async () => {
+    if (savedBrevoKey !== undefined) process.env.BREVO_API_KEY = savedBrevoKey;
+    if (savedSmtpHost !== undefined) process.env.SMTP_HOST = savedSmtpHost;
     clock.resetClock();
     if (createdBookingIds.length > 0) {
       await query(`DELETE FROM payments WHERE booking_id = ANY($1::int[])`, [createdBookingIds]);

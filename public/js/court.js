@@ -2,7 +2,8 @@
   let courtData = null;
   let availabilityDays = [];
   let activeDayIndex = 0;
-  let selectedSlot = null;
+  let selection = null;
+  let rangeErrorKey = null;
 
   function pickLocalized(item, field = 'name') {
     if (!item) return '';
@@ -44,6 +45,18 @@
     document.getElementById('court-hours-value').textContent = `${courtData.openTime} – ${courtData.closeTime}`;
   }
 
+  function renderRangeError() {
+    const errEl = document.getElementById('slot-range-error');
+    if (!errEl) return;
+    if (!rangeErrorKey) {
+      errEl.className = 'alert alert--error hidden';
+      errEl.textContent = '';
+      return;
+    }
+    errEl.className = 'alert alert--error';
+    errEl.textContent = global.Slotify.i18n.t(rangeErrorKey);
+  }
+
   function renderDayTabs() {
     const tabsEl = document.getElementById('availability-day-tabs');
     if (!tabsEl) return;
@@ -70,8 +83,10 @@
 
       btn.addEventListener('click', () => {
         activeDayIndex = idx;
-        selectedSlot = null;
+        selection = null;
+        rangeErrorKey = null;
         renderDayTabs();
+        renderRangeError();
         renderSlotsMatrix();
         renderSelectionBar();
       });
@@ -89,108 +104,151 @@
     if (!day) return;
 
     const { t } = global.Slotify.i18n;
-    const statusMap = {
-      AVAILABLE: t('court.statusAvailable'),
-      BOOKED: t('court.statusBooked'),
-      CLOSED: t('court.statusClosed')
-    };
+    const { isSlotSelectable, updateSlotSelection } = global.Slotify.slotSelection;
+    const nowMs = Date.now();
 
-    for (const slot of day.slots) {
+    day.slots.forEach((slot, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const isSelected =
-        selectedSlot && selectedSlot.date === day.date && selectedSlot.startTime === slot.startTime;
 
-      btn.className = `slot-btn slot-btn--${slot.status}${isSelected ? ' is-selected' : ''}`;
+      const selectable = isSlotSelectable(slot, nowMs);
+      const isSelected = Boolean(
+        selection && idx >= selection.startIndex && idx <= selection.endIndex && selectable
+      );
+
+      let visualState = slot.status;
+      let statusLabel = t(`court.status${slot.status === 'AVAILABLE' ? 'Available' : slot.status === 'BOOKED' ? 'Booked' : 'Closed'}`);
+      if (slot.status === 'AVAILABLE' && !selectable) {
+        visualState = 'DISABLED';
+        statusLabel = t('court.pastOrSoon');
+      }
+
+      btn.className = `slot-btn slot-btn--${visualState}${isSelected ? ' is-selected' : ''}`;
       btn.dataset.status = slot.status;
+      btn.dataset.selectable = String(selectable);
       btn.dataset.date = day.date;
       btn.dataset.start = slot.startTime;
       btn.dataset.end = slot.endTime;
 
-      if (slot.status !== 'AVAILABLE') {
+      if (!selectable) {
         btn.disabled = true;
+      } else {
+        btn.setAttribute('aria-pressed', String(isSelected));
       }
 
       const timeEl = document.createElement('span');
-      timeEl.className = 'slot-btn-time';
+      timeEl.className = 'slot-btn-time tabular';
+      timeEl.setAttribute('dir', 'ltr');
       timeEl.textContent = `${slot.startTime} – ${slot.endTime}`;
 
       const stateEl = document.createElement('span');
       stateEl.className = 'slot-btn-status';
-      stateEl.textContent = statusMap[slot.status] || slot.status;
+      stateEl.textContent = statusLabel;
 
       btn.appendChild(timeEl);
       btn.appendChild(stateEl);
 
-      if (slot.status === 'AVAILABLE') {
+      if (selectable) {
         btn.addEventListener('click', () => {
-          selectedSlot = { date: day.date, ...slot };
+          const outcome = updateSlotSelection(day.slots, selection, idx, Date.now());
+          selection = outcome.selection;
+          rangeErrorKey = outcome.errorCode === 'RANGE_NOT_CONTIGUOUS' ? 'court.rangeGapError' : null;
+          renderRangeError();
           renderSlotsMatrix();
           renderSelectionBar();
         });
       }
 
       matrixEl.appendChild(btn);
-    }
+    });
   }
 
   /**
-   * Render booking action bar when an AVAILABLE slot is selected.
-   * Sends Guests directly to Login or Register per SRS rule.
+   * Render summary bar (date, start - end, duration, total price, 15% deposit)
+   * and "Continue to booking" button (disabled until a selection exists).
    */
   function renderSelectionBar() {
     const bar = document.getElementById('slot-selection-bar');
-    if (!bar) return;
-
-    if (!selectedSlot) {
-      bar.className = 'slot-selection-bar hidden';
-      bar.innerHTML = '';
-      return;
-    }
+    if (!bar || !courtData) return;
 
     const { t } = global.Slotify.i18n;
-    const user = global.Slotify.currentUser;
+    const { computeSelectionSummary } = global.Slotify.slotSelection;
+    const day = availabilityDays[activeDayIndex];
+    const summary = day ? computeSelectionSummary(day.slots, selection, courtData.pricePerHour) : null;
+
     bar.className = 'slot-selection-bar';
     bar.innerHTML = '';
 
-    const summary = document.createElement('div');
-    summary.className = 'tabular';
-    const labelStrong = document.createElement('strong');
-    labelStrong.textContent = `${t('court.selectedSlotLabel')} `;
-    const valSpan = document.createElement('span');
-    valSpan.textContent = `${selectedSlot.date} (${selectedSlot.startTime} – ${selectedSlot.endTime})`;
-    summary.appendChild(labelStrong);
-    summary.appendChild(valSpan);
-    bar.appendChild(summary);
+    if (!summary) {
+      const prompt = document.createElement('p');
+      prompt.className = 'section-sub';
+      prompt.style.margin = '0';
+      prompt.textContent = t('court.selectPrompt');
+
+      const btn = document.createElement('button');
+      btn.id = 'continue-booking-btn';
+      btn.type = 'button';
+      btn.className = 'btn btn--primary';
+      btn.disabled = true;
+      btn.textContent = t('court.bookCta');
+
+      bar.appendChild(prompt);
+      bar.appendChild(btn);
+      return;
+    }
+
+    const cur = t('court.currency');
+    const metrics = document.createElement('div');
+    metrics.className = 'summary-metrics tabular';
+
+    function appendMetric(label, value, isLtr = false) {
+      const item = document.createElement('div');
+      item.className = 'summary-metric';
+      const lbl = document.createElement('span');
+      lbl.className = 'summary-metric-label';
+      lbl.textContent = label;
+      const val = document.createElement('strong');
+      val.className = 'summary-metric-value';
+      if (isLtr) val.setAttribute('dir', 'ltr');
+      val.textContent = value;
+      item.appendChild(lbl);
+      item.appendChild(val);
+      metrics.appendChild(item);
+    }
+
+    appendMetric(t('court.summaryDate'), day.date, true);
+    appendMetric(t('court.summaryTime'), `${summary.startTime} – ${summary.endTime}`, true);
+    appendMetric(t('court.summaryDuration'), `${summary.durationMinutes} ${t('court.summaryMinutes')}`);
+    appendMetric(t('court.summaryTotal'), `${summary.totalPrice.toFixed(2)} ${cur}`);
+    appendMetric(t('court.summaryDeposit'), `${summary.depositAmount.toFixed(2)} ${cur}`);
+
+    bar.appendChild(metrics);
 
     const actions = document.createElement('div');
     actions.className = 'filter-actions';
     actions.style.marginTop = '0';
 
-    if (!user) {
-      const promptSpan = document.createElement('span');
-      promptSpan.textContent = t('court.guestPrompt');
+    const continueBtn = document.createElement('button');
+    continueBtn.id = 'continue-booking-btn';
+    continueBtn.type = 'button';
+    continueBtn.className = 'btn btn--primary';
+    continueBtn.textContent = t('court.bookCta');
+    continueBtn.addEventListener('click', () => {
+      const qs = new URLSearchParams({
+        date: day.date,
+        start: summary.startTime,
+        duration: String(summary.durationMinutes)
+      });
+      global.location.href = `/booking.html?courtId=${encodeURIComponent(courtData.id)}&${qs.toString()}`;
+    });
 
-      const nextPath = `/court.html?id=${encodeURIComponent(courtData.id)}`;
-      const loginLink = document.createElement('a');
-      loginLink.className = 'btn btn--primary';
-      loginLink.href = `/login.html?next=${encodeURIComponent(nextPath)}`;
-      loginLink.textContent = t('court.guestLoginBtn');
+    actions.appendChild(continueBtn);
 
-      const regLink = document.createElement('a');
-      regLink.className = 'btn btn--outline';
-      regLink.href = '/register.html';
-      regLink.textContent = t('court.guestRegisterBtn');
-
-      actions.appendChild(promptSpan);
-      actions.appendChild(loginLink);
-      actions.appendChild(regLink);
-    } else {
-      const bookLink = document.createElement('a');
-      bookLink.className = 'btn btn--primary';
-      bookLink.href = `/booking.html?courtId=${encodeURIComponent(courtData.id)}&date=${encodeURIComponent(selectedSlot.date)}&start=${encodeURIComponent(selectedSlot.startTime)}`;
-      bookLink.textContent = t('court.bookCta');
-      actions.appendChild(bookLink);
+    if (!global.Slotify.currentUser) {
+      const guestNote = document.createElement('span');
+      guestNote.className = 'field-hint';
+      guestNote.textContent = t('court.guestPrompt');
+      actions.appendChild(guestNote);
     }
 
     bar.appendChild(actions);
@@ -244,6 +302,7 @@
     if (!courtData) return;
     renderCourtHeader();
     renderDayTabs();
+    renderRangeError();
     renderSlotsMatrix();
     renderSelectionBar();
     renderReviews();
@@ -270,6 +329,8 @@
       courtData = detailRes.court;
       availabilityDays = availRes.days || [];
       activeDayIndex = 0;
+      selection = null;
+      rangeErrorKey = null;
 
       bodyEl.classList.remove('hidden');
       renderAll();

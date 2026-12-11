@@ -19,9 +19,16 @@ describe('Phase 5 - Booking, Simulated Payment, Parallel Race & Printable Receip
   let footballCourtId; // 500 EGP/hr, 09:00 - 23:30
   let playerCookie;
   let ownerCookie;
+  let savedBrevoKey;
+  let savedSmtpHost;
   const createdBookingIds = [];
 
   before(async () => {
+    savedBrevoKey = process.env.BREVO_API_KEY;
+    savedSmtpHost = process.env.SMTP_HOST;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.SMTP_HOST;
+
     const courtsRes = await query(
       `SELECT id, name FROM courts
        WHERE name IN ('Padel Court A', 'Football 5v5 Pitch') AND is_deleted = FALSE`
@@ -66,6 +73,8 @@ describe('Phase 5 - Booking, Simulated Payment, Parallel Race & Printable Receip
   });
 
   after(async () => {
+    if (savedBrevoKey !== undefined) process.env.BREVO_API_KEY = savedBrevoKey;
+    if (savedSmtpHost !== undefined) process.env.SMTP_HOST = savedSmtpHost;
     clock.resetClock();
     if (createdBookingIds.length > 0) {
       await query(`DELETE FROM payments WHERE booking_id = ANY($1::int[])`, [createdBookingIds]);

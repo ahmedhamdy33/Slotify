@@ -45,7 +45,7 @@
           </div>
           <div>
             <div class="meta-item-label" data-i18n="court.hoursLabel"></div>
-            <div id="court-hours-value" class="meta-item-value tabular"></div>
+            <div id="court-hours-value" class="meta-item-value tabular" dir="ltr" style="display:inline-block;"></div>
           </div>
         </div>
       </section>
@@ -70,9 +70,10 @@
         </div>
 
         <div id="availability-day-tabs" class="day-tabs tabular" role="tablist"></div>
+        <div id="slot-range-error" class="alert alert--error hidden" role="alert"></div>
         <div id="availability-slots" class="slots-matrix tabular"></div>
 
-        <div id="slot-selection-bar" class="slot-selection-bar hidden"></div>
+        <div id="slot-selection-bar" class="slot-selection-bar"></div>
       </section>
 
       <section class="reviews-panel">
@@ -88,6 +89,7 @@
   <script src="/js/api.js" defer></script>
   <script src="/js/validation.js" defer></script>
   <script src="/js/layout.js" defer></script>
+  <script src="/js/slot-selection.js" defer></script>
   <script src="/js/court.js" defer></script>
 </body>
 </html>

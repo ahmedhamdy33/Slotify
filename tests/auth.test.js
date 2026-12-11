@@ -1,4 +1,4 @@
-const { describe, it, after, afterEach } = require('node:test');
+const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const cookieParser = require('cookie-parser');
@@ -13,6 +13,15 @@ describe('Phase 2 - Accounts & Authentication (FR-01 to FR-06)', () => {
   const app = createApp();
   const createdEmails = [];
   const baseStamp = String(Date.now()).slice(-7);
+  let savedBrevoKey;
+  let savedSmtpHost;
+
+  before(() => {
+    savedBrevoKey = process.env.BREVO_API_KEY;
+    savedSmtpHost = process.env.SMTP_HOST;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.SMTP_HOST;
+  });
 
   function uniqueMobile(index) {
     return `011${String(index)}${baseStamp}`; // 3 + 1 + 7 = 11 digits
@@ -39,6 +48,8 @@ describe('Phase 2 - Accounts & Authentication (FR-01 to FR-06)', () => {
   });
 
   after(async () => {
+    if (savedBrevoKey !== undefined) process.env.BREVO_API_KEY = savedBrevoKey;
+    if (savedSmtpHost !== undefined) process.env.SMTP_HOST = savedSmtpHost;
     clock.resetClock();
     if (createdEmails.length > 0) {
       await query(
