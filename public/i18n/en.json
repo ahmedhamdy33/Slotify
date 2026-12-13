@@ -419,6 +419,32 @@
     "myComplaintsTitle": "My Submitted Complaints",
     "noData": "No records to display."
   },
+  "admin": {
+    "title": "Admin Dashboard — Slotify",
+    "heading": "Admin Dashboard",
+    "subtitle": "Moderate pending courts, view users, and inspect platform statistics by admin role.",
+    "adminOnly": "This dashboard is available to Admin accounts only.",
+    "statsTitle": "Platform Statistics",
+    "totalUsers": "Total Users",
+    "totalCourts": "Total Courts",
+    "totalBookings": "Total Bookings",
+    "totalCommission": "Platform Commission Earned (EGP)",
+    "pendingCourtsTitle": "Pending Courts for Moderation",
+    "pendingEmpty": "No pending courts awaiting review.",
+    "approveBtn": "Approve",
+    "rejectBtn": "Reject",
+    "reasonPlaceholder": "Enter rejection reason (required)...",
+    "approvedMsg": "Court approved and owner notified by email.",
+    "rejectedMsg": "Court rejected with reason and owner notified by email.",
+    "usersTitle": "Users Directory (Read Only)",
+    "colName": "Name",
+    "colEmail": "Email",
+    "colMobile": "Mobile",
+    "colRole": "Role",
+    "colStatus": "Status",
+    "activeLabel": "Active",
+    "inactiveLabel": "Inactive"
+  },
   "errors": {
     "VALIDATION_ERROR": "Please check the entered fields.",
     "INVALID_NAME": "Name must be between 2 and 120 characters.",
@@ -479,6 +505,8 @@
     "BOOKING_NOT_CONFIRMED": "Only confirmed bookings can be marked as no-show.",
     "INVALID_SUBJECT": "Subject must be between 3 and 200 characters.",
     "INVALID_DESCRIPTION": "Description must be at least 5 characters.",
+    "REJECTION_REASON_REQUIRED": "A rejection reason (at least 3 characters) is required.",
+    "COURT_NOT_PENDING": "Only PENDING courts can be moderated.",
     "EMAIL_SEND_FAILED": "Could not send the verification email right now. If you just registered, your account was created—please use Resend OTP shortly.",
     "NETWORK_ERROR": "Could not reach the server. Please try again."
   }

@@ -298,6 +298,39 @@ async function sendBookingCancellationEmail({ to, name, booking }) {
 }
 
 /**
+ * FR-41: Send court approval or rejection notification email to the court owner.
+ *
+ * @param {{ to: string, name: string, courtName: string, venueName: string, decision: 'APPROVED'|'REJECTED', reason?: string }} params
+ */
+async function sendCourtModerationEmail({ to, name, courtName, venueName, decision, reason }) {
+  const isApproved = decision === 'APPROVED';
+  const subject = isApproved
+    ? `Slotify — Court Approved (${courtName})`
+    : `Slotify — Court Rejected (${courtName})`;
+
+  const lines = [
+    `Hello ${name},`,
+    '',
+    isApproved
+      ? `Your court "${courtName}" at "${venueName}" has been APPROVED and is now visible in public search.`
+      : `Your court "${courtName}" at "${venueName}" has been REJECTED.`
+  ];
+  if (!isApproved && reason) {
+    lines.push(`Reason: ${reason}`);
+  }
+  lines.push('', 'Slotify Moderation Team');
+
+  const text = lines.join('\n');
+  const html = `
+    <p>Hello ${name},</p>
+    <p>Your court <strong>${courtName}</strong> (${venueName}) has been <strong>${decision}</strong>.</p>
+    ${!isApproved && reason ? `<p><strong>Reason:</strong> ${reason}</p>` : ''}
+  `;
+
+  return sendEmail({ to, subject, text, html });
+}
+
+/**
  * Retrieve captured emails from the in-memory outbox (used for verification in tests).
  *
  * @param {string} [to]
@@ -325,6 +358,7 @@ module.exports = {
   sendOtpEmail,
   sendBookingConfirmationEmail,
   sendBookingCancellationEmail,
+  sendCourtModerationEmail,
   getOutbox,
   clearOutbox
 };

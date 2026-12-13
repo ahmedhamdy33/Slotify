@@ -12,7 +12,7 @@ Repository: `ahmedhamdy33/Slotify`
 - [x] **Phase 5: Booking and simulated payment**
 - [x] **Phase 6: My Bookings, cancellation and booking history**
 - [x] **Phase 7: Court Owner dashboard**
-- [ ] **Phase 8: Admin dashboard**
+- [x] **Phase 8: Admin dashboard**
 - [ ] **Phase 9: Notifications**
 - [ ] **Phase 10: Extra features**
 - [ ] **Phase 11: Hardening and deployment**
@@ -230,6 +230,36 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Test Results
 - `npm test`: 51/51 passing across 10 suites (3 Phase 7 owner tests + 4 slot-selection tests + 4 email tests + 3 Phase 6 tests + 6 Phase 5 tests + 4 Phase 4 tests + 16 Phase 3 tests + 6 Phase 2 tests + 3 Phase 1 tests + 2 Phase 0 tests).
+
+### Known Issues
+- None.
+
+
+---
+
+## Phase 8: Minimal Admin dashboard — Done
+
+### Files Created / Updated
+- `server/services/emailService.js` (added `sendCourtModerationEmail` notifying court owners on approval/rejection, `FR-41`)
+- `server/services/adminService.js` (`listPendingCourts`, `moderateCourt` with required rejection reason, `listUsersReadOnly`, and `getPlatformStats` plain totals)
+- `server/routes/admin.js` (`GET /api/admin/courts/pending`, `POST /api/admin/courts/:id/approve`, `POST /api/admin/courts/:id/reject`, `GET /api/admin/users`, `GET /api/admin/stats` guarded by `requireAdminType`)
+- `server/app.js` (mounted `/api/admin`)
+- `public/admin.html`, `public/js/admin.js` (role-scoped Admin dashboard: plain KPI stats for `SUPER_ADMIN`, pending courts moderation for `MODERATOR`/`SUPER_ADMIN`, read-only users table for `SUPPORT_ADMIN`/`SUPER_ADMIN`)
+- `public/js/layout.js` (linked Admin `Admin Dashboard` navigation to `/admin.html`)
+- `public/i18n/ar.json`, `public/i18n/en.json` (bilingual `admin` section and moderation error keys)
+- `README.md`, `PROGRESS.md` (added `Future Work` section for deferred admin capabilities)
+- `tests/admin.test.js` (`FR-41`, `FR-44`, and `FR-46` 403 isolation tests across `MODERATOR`, `SUPPORT_ADMIN`, `SUPER_ADMIN`, `PLAYER`, `OWNER`, and Guest)
+- `tests/frontend-shell.test.js` (included `/admin.html`, `/js/admin.js`, and `admin` i18n parity)
+
+### Future Work (Deferred Admin Scope)
+- Managing admins (`FR-40`)
+- Removing reviews (`FR-42`)
+- Activating/deactivating users (`FR-43`)
+- Complaint management screens (`FR-48`)
+- Commission rate editing UI (`FR-45`)
+
+### Test Results
+- `npm test`: 55/55 passing across 11 suites.
 
 ### Known Issues
 - None.

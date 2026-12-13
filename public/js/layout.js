@@ -30,7 +30,7 @@
     if (user.role === 'ADMIN') {
       return [
         { href: '/', labelKey: 'nav.home' },
-        { href: '/profile.html#admin', labelKey: 'nav.adminDashboard' },
+        { href: '/admin.html', labelKey: 'nav.adminDashboard' },
         { href: '/profile.html', labelKey: 'nav.profile' },
         { href: '/about.html', labelKey: 'nav.about' }
       ];

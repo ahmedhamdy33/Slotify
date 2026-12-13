@@ -136,3 +136,12 @@ Generate a secret with: `node -e "console.log(require('crypto').randomBytes(32).
 
 Notes: free Render services sleep after inactivity, so the first request after idle time can take about 30 seconds. Re-running `npm run migrate` is safe (`CREATE ... IF NOT EXISTS`).
 
+
+## Future Work
+
+The following Admin features are intentionally deferred from the minimal Phase 8 Admin dashboard (their database tables, columns, and admin sub-role definitions remain in place):
+- Managing admin accounts (create, edit, deactivate admins, and reassign `admin_type`, `FR-40`).
+- Removing inappropriate reviews (`FR-42`).
+- Activating or deactivating user accounts (`FR-43`).
+- Admin complaint management screens (`OPEN` → `IN_PROGRESS` → `RESOLVED`, `FR-48`).
+- Commission rate editing UI (`FR-45`, currently defaulting to `10%` in `platform_settings`).

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الإدارة — سلوتيفاي</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-title-key="admin.title">
+  <header id="site-header"></header>
+
+  <main id="main-content" class="container main-content">
+    <div class="section-header">
+      <div>
+        <h1 data-i18n="admin.heading"></h1>
+        <p class="section-sub" data-i18n="admin.subtitle"></p>
+      </div>
+    </div>
+
+    <div id="admin-alert" class="alert hidden" role="alert"></div>
+
+    <div id="admin-dashboard" class="dash-grid hidden">
+      <!-- Super Admin only: plain numbers platform stats -->
+      <section id="admin-stats-section" class="dash-card hidden">
+        <h2 data-i18n="admin.statsTitle"></h2>
+        <div class="kpi-grid tabular">
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="admin.totalUsers"></div>
+            <div id="stat-users" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="admin.totalCourts"></div>
+            <div id="stat-courts" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="admin.totalBookings"></div>
+            <div id="stat-bookings" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label" data-i18n="admin.totalCommission"></div>
+            <div id="stat-commission" class="kpi-value">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Moderator & Super Admin: PENDING courts -->
+      <section id="admin-courts-section" class="dash-card hidden">
+        <h2 data-i18n="admin.pendingCourtsTitle"></h2>
+        <div id="admin-pending-courts" class="court-timetable"></div>
+      </section>
+
+      <!-- Support Admin & Super Admin: Read-only users directory -->
+      <section id="admin-users-section" class="dash-card hidden">
+        <h2 data-i18n="admin.usersTitle"></h2>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.colName"></th>
+                <th data-i18n="admin.colEmail"></th>
+                <th data-i18n="admin.colMobile"></th>
+                <th data-i18n="admin.colRole"></th>
+                <th data-i18n="admin.colStatus"></th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/validation.js" defer></script>
+  <script src="/js/layout.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>
