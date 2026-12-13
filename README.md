@@ -10,7 +10,11 @@ Sports-court booking web platform for Greater Cairo, built as a university Softw
 - **Database:** PostgreSQL (`btree_gist` extension, SSL supported for Neon)
 - **Frontend:** Plain HTML, CSS, and vanilla JavaScript (bilingual Arabic RTL / English LTR)
 - **Testing:** Node.js built-in test runner (`node:test`) with `supertest`
-- **Email:** Nodemailer over SMTP (prints to console in development when SMTP env vars are unset)
+- **Email:** Brevo HTTPS API (`BREVO_API_KEY`) or Nodemailer over SMTP (prints to console in development when neither is configured)
+
+## Live Demo
+
+- **Deployed URL:** `https://<your-render-service>.onrender.com` *(placeholder — replace with your Render service URL after deployment)*
 
 ## Project Structure
 
@@ -53,6 +57,12 @@ Slotify/
    ```bash
    npm run migrate
    npm run seed
+   ```
+
+5. Start the server and run tests:
+   ```bash
+   npm start
+   npm test
    ```
 
 ### Demo Accounts (Seeded in Phase 1)
@@ -139,9 +149,25 @@ Notes: free Render services sleep after inactivity, so the first request after i
 
 ## Future Work
 
-The following Admin features are intentionally deferred from the minimal Phase 8 Admin dashboard (their database tables, columns, and admin sub-role definitions remain in place):
-- Managing admin accounts (create, edit, deactivate admins, and reassign `admin_type`, `FR-40`).
-- Removing inappropriate reviews (`FR-42`).
-- Activating or deactivating user accounts (`FR-43`).
-- Admin complaint management screens (`OPEN` → `IN_PROGRESS` → `RESOLVED`, `FR-48`).
-- Commission rate editing UI (`FR-45`, currently defaulting to `10%` in `platform_settings`).
+The following features and SRS items were deferred from the current release and remain planned for future iterations:
+
+- **Player & Booking Enhancements:**
+  - Promo coupons created by admins and applied at booking (`FR-55`)
+  - Favorite courts list (`FR-52`)
+  - Shareable booking summary link without contact details (`FR-53`)
+  - Find players / open matches on confirmed bookings (`FR-56`)
+  - Dark mode theme toggle persisted in `localStorage` (`FR-54`)
+  - Review and rating submission by players after `COMPLETED` bookings (`FR-50`, `FR-51`)
+- **Notifications & Reminders:**
+  - In-site notifications center
+  - Scheduled 2-hour booking reminder emails (`FR-49` reminder job, currently skipped; confirmation, cancellation, and court-approval/rejection emails are active)
+- **Admin Dashboard Extensions** *(database tables, columns, and admin sub-roles remain in place)*:
+  - Managing admin accounts (create, edit, deactivate admins, reassign `admin_type`, `FR-40`)
+  - Removing inappropriate reviews (`FR-42`)
+  - Activating or deactivating user accounts (`FR-43`)
+  - Admin complaint management screens (`OPEN` → `IN_PROGRESS` → `RESOLVED`, `FR-48`)
+  - Commission rate editing UI (`FR-45`, currently defaulting to `10%` in `platform_settings`)
+- **Out-of-Scope / External Integrations:**
+  - Real online payment gateway integration (currently simulated)
+  - Automated online refunds
+  - Self-service password recovery
