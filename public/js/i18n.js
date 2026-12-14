@@ -171,6 +171,34 @@
     return new Date(Date.UTC(y, m - 1, d + offsetDays)).toISOString().slice(0, 10);
   }
 
+  /**
+   * Build the next `count` upcoming Cairo days (default 7) with YYYY-MM-DD values
+   * and localized labels (Today, Tomorrow, and weekday + date).
+   *
+   * @param {number} [count=7]
+   * @returns {Array<{ value: string, label: string }>}
+   */
+  function getUpcomingCairoDays(count = 7) {
+    const locale = currentLang === 'ar' ? 'ar-EG' : 'en-US';
+    const formatter = new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'Africa/Cairo'
+    });
+
+    const days = [];
+    for (let offset = 0; offset < count; offset += 1) {
+      const value = getCairoDateString(offset);
+      const formatted = formatter.format(new Date(`${value}T12:00:00Z`));
+      let label = formatted;
+      if (offset === 0) label = `${t('home.dateToday')} — ${formatted}`;
+      else if (offset === 1) label = `${t('home.dateTomorrow')} — ${formatted}`;
+      days.push({ value, label });
+    }
+    return days;
+  }
+
   global.Slotify = global.Slotify || {};
   global.Slotify.i18n = {
     initI18n,
@@ -179,6 +207,7 @@
     t,
     applyTranslations,
     translateError,
-    getCairoDateString
+    getCairoDateString,
+    getUpcomingCairoDays
   };
 })(window);

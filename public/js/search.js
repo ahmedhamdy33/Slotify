@@ -16,14 +16,16 @@
   /**
    * Populate Sport and Area <select> options from database catalog endpoints (NFR-16).
    */
-  function renderCatalogOptions(selectedSport, selectedArea) {
-    const { t } = global.Slotify.i18n;
+  function renderCatalogOptions(selectedSport, selectedArea, selectedDate) {
+    const { t, getUpcomingCairoDays } = global.Slotify.i18n;
     const sportSelect = document.getElementById('filter-sport');
     const areaSelect = document.getElementById('filter-area');
+    const dateSelect = document.getElementById('filter-date');
     if (!sportSelect || !areaSelect) return;
 
     const currentSport = selectedSport !== undefined ? selectedSport : sportSelect.value;
     const currentArea = selectedArea !== undefined ? selectedArea : areaSelect.value;
+    const currentDate = selectedDate !== undefined ? selectedDate : (dateSelect ? dateSelect.value : '');
 
     sportSelect.innerHTML = '';
     const allSportOpt = document.createElement('option');
@@ -57,12 +59,27 @@
       areaSelect.value = String(currentArea);
     }
 
-    const dateSelect = document.getElementById('filter-date');
     if (dateSelect) {
-      const todayOpt = dateSelect.querySelector('option[data-i18n="home.dateToday"]');
-      const tomorrowOpt = dateSelect.querySelector('option[data-i18n="home.dateTomorrow"]');
-      if (todayOpt) todayOpt.value = global.Slotify.i18n.getCairoDateString(0);
-      if (tomorrowOpt) tomorrowOpt.value = global.Slotify.i18n.getCairoDateString(1);
+      dateSelect.innerHTML = '';
+      const anyOpt = document.createElement('option');
+      anyOpt.value = '';
+      anyOpt.textContent = t('search.anyDay');
+      dateSelect.appendChild(anyOpt);
+
+      for (const day of getUpcomingCairoDays(7)) {
+        const opt = document.createElement('option');
+        opt.value = day.value;
+        opt.textContent = day.label;
+        dateSelect.appendChild(opt);
+      }
+
+      if (currentDate && ![...dateSelect.options].some((o) => o.value === currentDate)) {
+        const customOpt = document.createElement('option');
+        customOpt.value = currentDate;
+        customOpt.textContent = currentDate;
+        dateSelect.appendChild(customOpt);
+      }
+      dateSelect.value = currentDate || '';
     }
   }
 
@@ -208,21 +225,12 @@
 
     const initialSport = urlParams.get('sport') || 'all';
     const initialArea = urlParams.get('area') || 'all';
-    renderCatalogOptions(initialSport, initialArea);
+    const initialDate = urlParams.get('date') || '';
+    renderCatalogOptions(initialSport, initialArea, initialDate);
 
     if (urlParams.get('minPrice')) form.minPrice.value = urlParams.get('minPrice');
     if (urlParams.get('maxPrice')) form.maxPrice.value = urlParams.get('maxPrice');
     if (urlParams.get('minRating')) form.minRating.value = urlParams.get('minRating');
-    if (urlParams.get('date') && form.date) {
-      const initialDate = urlParams.get('date');
-      if (![...form.date.options].some((o) => o.value === initialDate)) {
-        const customOpt = document.createElement('option');
-        customOpt.value = initialDate;
-        customOpt.textContent = initialDate;
-        form.date.appendChild(customOpt);
-      }
-      form.date.value = initialDate;
-    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -231,7 +239,7 @@
 
     document.getElementById('filter-reset-btn')?.addEventListener('click', () => {
       form.reset();
-      renderCatalogOptions('all', 'all');
+      renderCatalogOptions('all', 'all', '');
       fetchCourts();
     });
 

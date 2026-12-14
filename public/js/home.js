@@ -63,6 +63,22 @@
     if ([...areaSelect.options].some((o) => o.value === prevArea)) {
       areaSelect.value = prevArea;
     }
+
+    const dateSelect = document.getElementById('search-date');
+    if (dateSelect) {
+      const prevDate = dateSelect.value;
+      const upcomingDays = global.Slotify.i18n.getUpcomingCairoDays(7);
+      dateSelect.innerHTML = '';
+      for (const day of upcomingDays) {
+        const opt = document.createElement('option');
+        opt.value = day.value;
+        opt.textContent = day.label;
+        dateSelect.appendChild(opt);
+      }
+      if ([...dateSelect.options].some((o) => o.value === prevDate)) {
+        dateSelect.value = prevDate;
+      }
+    }
   }
 
   /**
@@ -200,15 +216,11 @@
       e.preventDefault();
       const sport = document.getElementById('search-sport')?.value || 'all';
       const area = document.getElementById('search-area')?.value || 'all';
-      const dateChoice = document.getElementById('search-date')?.value || '';
+      const dateVal = document.getElementById('search-date')?.value || '';
       const qs = new URLSearchParams();
       if (sport !== 'all') qs.set('sport', sport);
       if (area !== 'all') qs.set('area', area);
-      if (dateChoice === 'today') {
-        qs.set('date', global.Slotify.i18n.getCairoDateString(0));
-      } else if (dateChoice === 'tomorrow') {
-        qs.set('date', global.Slotify.i18n.getCairoDateString(1));
-      }
+      if (dateVal) qs.set('date', dateVal);
       global.location.href = qs.toString() ? `/search.html?${qs.toString()}` : '/search.html';
     });
   }
