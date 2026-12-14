@@ -203,6 +203,8 @@
     "maxPriceLabel": "أعلى سعر (ج.م)",
     "minRatingLabel": "أقل تقييم",
     "anyRating": "كل التقييمات",
+    "dateLabel": "التاريخ",
+    "anyDay": "أي يوم",
     "applyBtn": "تطبيق التصفية",
     "resetBtn": "إعادة ضبط",
     "loading": "جارٍ تحميل الملاعب...",

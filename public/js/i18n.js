@@ -153,6 +153,24 @@
     return t('errors.NETWORK_ERROR');
   }
 
+  /**
+   * Return a YYYY-MM-DD calendar date string in Africa/Cairo timezone.
+   *
+   * @param {number} [offsetDays=0]
+   * @returns {string}
+   */
+  function getCairoDateString(offsetDays = 0) {
+    const todayStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+    if (!offsetDays) return todayStr;
+    const [y, m, d] = todayStr.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + offsetDays)).toISOString().slice(0, 10);
+  }
+
   global.Slotify = global.Slotify || {};
   global.Slotify.i18n = {
     initI18n,
@@ -160,6 +178,7 @@
     getLanguage: () => currentLang,
     t,
     applyTranslations,
-    translateError
+    translateError,
+    getCairoDateString
   };
 })(window);

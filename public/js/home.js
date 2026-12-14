@@ -190,7 +190,7 @@
   }
 
   /**
-   * Navigate to /search.html with selected sport and area filters.
+   * Navigate to /search.html with selected sport, area, and date filters.
    */
   function bindSearchForm() {
     const form = document.getElementById('home-search-form');
@@ -200,9 +200,15 @@
       e.preventDefault();
       const sport = document.getElementById('search-sport')?.value || 'all';
       const area = document.getElementById('search-area')?.value || 'all';
+      const dateChoice = document.getElementById('search-date')?.value || '';
       const qs = new URLSearchParams();
       if (sport !== 'all') qs.set('sport', sport);
       if (area !== 'all') qs.set('area', area);
+      if (dateChoice === 'today') {
+        qs.set('date', global.Slotify.i18n.getCairoDateString(0));
+      } else if (dateChoice === 'tomorrow') {
+        qs.set('date', global.Slotify.i18n.getCairoDateString(1));
+      }
       global.location.href = qs.toString() ? `/search.html?${qs.toString()}` : '/search.html';
     });
   }

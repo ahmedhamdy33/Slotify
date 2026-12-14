@@ -56,6 +56,14 @@
     if ([...areaSelect.options].some((o) => o.value === String(currentArea))) {
       areaSelect.value = String(currentArea);
     }
+
+    const dateSelect = document.getElementById('filter-date');
+    if (dateSelect) {
+      const todayOpt = dateSelect.querySelector('option[data-i18n="home.dateToday"]');
+      const tomorrowOpt = dateSelect.querySelector('option[data-i18n="home.dateTomorrow"]');
+      if (todayOpt) todayOpt.value = global.Slotify.i18n.getCairoDateString(0);
+      if (tomorrowOpt) tomorrowOpt.value = global.Slotify.i18n.getCairoDateString(1);
+    }
   }
 
   /**
@@ -157,6 +165,7 @@
     const minPrice = form.minPrice.value.trim();
     const maxPrice = form.maxPrice.value.trim();
     const minRating = form.minRating.value;
+    const dateVal = form.date ? form.date.value.trim() : '';
 
     if (minPrice !== '' && maxPrice !== '' && Number(minPrice) > Number(maxPrice)) {
       validation.setAlert(alertEl, 'error', i18n.t('errors.INVALID_PRICE_RANGE'));
@@ -169,6 +178,7 @@
     if (minPrice !== '') qs.set('minPrice', minPrice);
     if (maxPrice !== '') qs.set('maxPrice', maxPrice);
     if (minRating !== '') qs.set('minRating', minRating);
+    if (dateVal !== '') qs.set('date', dateVal);
 
     const newUrl = qs.toString() ? `${global.location.pathname}?${qs.toString()}` : global.location.pathname;
     global.history.replaceState(null, '', newUrl);
@@ -203,6 +213,16 @@
     if (urlParams.get('minPrice')) form.minPrice.value = urlParams.get('minPrice');
     if (urlParams.get('maxPrice')) form.maxPrice.value = urlParams.get('maxPrice');
     if (urlParams.get('minRating')) form.minRating.value = urlParams.get('minRating');
+    if (urlParams.get('date') && form.date) {
+      const initialDate = urlParams.get('date');
+      if (![...form.date.options].some((o) => o.value === initialDate)) {
+        const customOpt = document.createElement('option');
+        customOpt.value = initialDate;
+        customOpt.textContent = initialDate;
+        form.date.appendChild(customOpt);
+      }
+      form.date.value = initialDate;
+    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();

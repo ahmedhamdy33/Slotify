@@ -203,6 +203,8 @@
     "maxPriceLabel": "Max price (EGP)",
     "minRatingLabel": "Minimum rating",
     "anyRating": "Any rating",
+    "dateLabel": "Date",
+    "anyDay": "Any day",
     "applyBtn": "Apply filters",
     "resetBtn": "Reset",
     "loading": "Loading courts...",

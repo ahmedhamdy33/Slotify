@@ -126,14 +126,127 @@ function parseOptionalNumber(raw) {
 }
 
 /**
+ * Fetch non-cancelled bookings and closed periods for one or more courts across a date window.
+ *
+ * @param {number[]} courtIds
+ * @param {string} startDate - YYYY-MM-DD in Africa/Cairo
+ * @param {number} numDays
+ * @returns {Promise<{ bookingsByCourt: Map<number, Array<{ startMs: number, endMs: number }>>, closedByCourt: Map<number, Array<{ startMs: number, endMs: number }>> }>}
+ */
+async function fetchCourtAvailabilityWindows(courtIds, startDate, numDays) {
+  const endDateExclusive = addDaysToDateString(startDate, numDays);
+  const windowStartUtc = cairoWallClockToDate(startDate, 0);
+  const windowEndUtc = cairoWallClockToDate(endDateExclusive, 0);
+
+  const [bookingsRes, closedRes] = await Promise.all([
+    query(
+      `SELECT court_id, start_at, end_at
+       FROM bookings
+       WHERE court_id = ANY($1::int[])
+         AND status <> 'CANCELLED'
+         AND start_at < $3
+         AND end_at > $2`,
+      [courtIds, windowStartUtc, windowEndUtc]
+    ),
+    query(
+      `SELECT court_id, start_at, end_at
+       FROM closed_periods
+       WHERE court_id = ANY($1::int[])
+         AND start_at < $3
+         AND end_at > $2`,
+      [courtIds, windowStartUtc, windowEndUtc]
+    )
+  ]);
+
+  const bookingsByCourt = new Map();
+  for (const b of bookingsRes.rows) {
+    if (!bookingsByCourt.has(b.court_id)) bookingsByCourt.set(b.court_id, []);
+    bookingsByCourt.get(b.court_id).push({
+      startMs: new Date(b.start_at).getTime(),
+      endMs: new Date(b.end_at).getTime()
+    });
+  }
+
+  const closedByCourt = new Map();
+  for (const cp of closedRes.rows) {
+    if (!closedByCourt.has(cp.court_id)) closedByCourt.set(cp.court_id, []);
+    closedByCourt.get(cp.court_id).push({
+      startMs: new Date(cp.start_at).getTime(),
+      endMs: new Date(cp.end_at).getTime()
+    });
+  }
+
+  return { bookingsByCourt, closedByCourt };
+}
+
+/**
+ * Compute 30-minute slots (AVAILABLE, BOOKED, CLOSED) for a single court on a single Cairo date.
+ *
+ * @param {object} opts
+ * @param {string} opts.openTime
+ * @param {string} opts.closeTime
+ * @param {string} opts.dateStr
+ * @param {Array<{ startMs: number, endMs: number }>} opts.bookingRanges
+ * @param {Array<{ startMs: number, endMs: number }>} opts.closedRanges
+ * @param {number} opts.minBookableMs
+ * @param {number} opts.maxBookableMs
+ * @returns {Array<object>}
+ */
+function computeDaySlotsForCourt({
+  openTime,
+  closeTime,
+  dateStr,
+  bookingRanges,
+  closedRanges,
+  minBookableMs,
+  maxBookableMs
+}) {
+  const openMin = parseTimeToMinutes(openTime);
+  const closeMin = parseTimeToMinutes(closeTime);
+  const slots = [];
+
+  for (let min = openMin; min < closeMin; min += 30) {
+    const slotEndMin = min + 30;
+    const slotStart = cairoWallClockToDate(dateStr, min);
+    const slotEnd = cairoWallClockToDate(dateStr, Math.min(slotEndMin, 1440));
+    const sMs = slotStart.getTime();
+    const eMs = slotEnd.getTime();
+
+    let status = 'AVAILABLE';
+    if (slotEndMin > closeMin) {
+      status = 'CLOSED';
+    } else if (bookingRanges.some((b) => b.startMs < eMs && b.endMs > sMs)) {
+      status = 'BOOKED';
+    } else if (closedRanges.some((cp) => cp.startMs < eMs && cp.endMs > sMs)) {
+      status = 'CLOSED';
+    }
+
+    const bookable =
+      status === 'AVAILABLE' && sMs >= minBookableMs && sMs < maxBookableMs;
+
+    slots.push({
+      startTime: minutesToTimeString(min),
+      endTime: minutesToTimeString(slotEndMin),
+      startAt: slotStart.toISOString(),
+      endAt: slotEnd.toISOString(),
+      status,
+      bookable
+    });
+  }
+
+  return slots;
+}
+
+/**
  * FR-08, FR-09, FR-13, FR-32, BR-8, FR-39, BR-11:
  * Search APPROVED, non-deleted courts with combinable filters:
- * sport (id or slug), area (id or name), minPrice, maxPrice, minRating.
+ * sport (id or slug), area (id or name), minPrice, maxPrice, minRating, date (YYYY-MM-DD).
  */
 router.get('/', async (req, res, next) => {
   try {
     const sportRaw = req.query.sport ?? req.query.sportId ?? req.query.sport_id;
     const areaRaw = req.query.area ?? req.query.areaId ?? req.query.area_id;
+    const dateRaw = req.query.date;
     const minPriceParsed = parseOptionalNumber(req.query.minPrice ?? req.query.min_price);
     const maxPriceParsed = parseOptionalNumber(req.query.maxPrice ?? req.query.max_price);
     const minRatingParsed = parseOptionalNumber(req.query.minRating ?? req.query.min_rating);
@@ -169,6 +282,18 @@ router.get('/', async (req, res, next) => {
         code: 'INVALID_MIN_RATING',
         field: 'minRating'
       });
+    }
+
+    let dateFilter = null;
+    if (dateRaw !== undefined && String(dateRaw).trim() !== '') {
+      dateFilter = String(dateRaw).trim();
+      if (!isValidCalendarDate(dateFilter)) {
+        return res.status(400).json({
+          error: 'Date must be a valid YYYY-MM-DD date',
+          code: 'INVALID_DATE',
+          field: 'date'
+        });
+      }
     }
 
     const conditions = [
@@ -222,7 +347,37 @@ router.get('/', async (req, res, next) => {
     `;
 
     const result = await query(sql, params);
-    const courts = result.rows.map(serializeCourt);
+    let rows = result.rows;
+
+    if (dateFilter && rows.length > 0) {
+      const now = clock.now();
+      const todayCairo = formatCairoDate(now);
+      const minBookableMs = now.getTime() + ONE_HOUR_MS;
+      const maxBookableDate = addDaysToDateString(todayCairo, 7);
+      const maxBookableMs = cairoWallClockToDate(maxBookableDate, 1440).getTime();
+
+      const courtIds = rows.map((r) => r.id);
+      const { bookingsByCourt, closedByCourt } = await fetchCourtAvailabilityWindows(
+        courtIds,
+        dateFilter,
+        1
+      );
+
+      rows = rows.filter((row) => {
+        const slots = computeDaySlotsForCourt({
+          openTime: row.open_time,
+          closeTime: row.close_time,
+          dateStr: dateFilter,
+          bookingRanges: bookingsByCourt.get(row.id) || [],
+          closedRanges: closedByCourt.get(row.id) || [],
+          minBookableMs,
+          maxBookableMs
+        });
+        return slots.some((slot) => slot.status === 'AVAILABLE');
+      });
+    }
+
+    const courts = rows.map(serializeCourt);
 
     return res.status(200).json({ courts });
   } catch (err) {
@@ -352,42 +507,14 @@ router.get('/:id/availability', async (req, res, next) => {
     }
 
     const numDays = 7;
-    const endDateExclusive = addDaysToDateString(startDate, numDays);
-    const windowStartUtc = cairoWallClockToDate(startDate, 0);
-    const windowEndUtc = cairoWallClockToDate(endDateExclusive, 0);
+    const { bookingsByCourt, closedByCourt } = await fetchCourtAvailabilityWindows(
+      [courtId],
+      startDate,
+      numDays
+    );
+    const bookingRanges = bookingsByCourt.get(courtId) || [];
+    const closedRanges = closedByCourt.get(courtId) || [];
 
-    const [bookingsRes, closedRes] = await Promise.all([
-      query(
-        `SELECT start_at, end_at
-         FROM bookings
-         WHERE court_id = $1
-           AND status <> 'CANCELLED'
-           AND start_at < $3
-           AND end_at > $2`,
-        [courtId, windowStartUtc, windowEndUtc]
-      ),
-      query(
-        `SELECT start_at, end_at, reason
-         FROM closed_periods
-         WHERE court_id = $1
-           AND start_at < $3
-           AND end_at > $2`,
-        [courtId, windowStartUtc, windowEndUtc]
-      )
-    ]);
-
-    const bookingRanges = bookingsRes.rows.map((b) => ({
-      startMs: new Date(b.start_at).getTime(),
-      endMs: new Date(b.end_at).getTime()
-    }));
-
-    const closedRanges = closedRes.rows.map((cp) => ({
-      startMs: new Date(cp.start_at).getTime(),
-      endMs: new Date(cp.end_at).getTime()
-    }));
-
-    const openMin = parseTimeToMinutes(court.open_time);
-    const closeMin = parseTimeToMinutes(court.close_time);
     const minBookableMs = now.getTime() + ONE_HOUR_MS;
     const maxBookableDate = addDaysToDateString(todayCairo, 7);
     const maxBookableMs = cairoWallClockToDate(maxBookableDate, 1440).getTime();
@@ -395,36 +522,15 @@ router.get('/:id/availability', async (req, res, next) => {
     const days = [];
     for (let dayOffset = 0; dayOffset < numDays; dayOffset += 1) {
       const dateStr = addDaysToDateString(startDate, dayOffset);
-      const slots = [];
-
-      for (let min = openMin; min < closeMin; min += 30) {
-        const slotEndMin = min + 30;
-        const slotStart = cairoWallClockToDate(dateStr, min);
-        const slotEnd = cairoWallClockToDate(dateStr, Math.min(slotEndMin, 1440));
-        const sMs = slotStart.getTime();
-        const eMs = slotEnd.getTime();
-
-        let status = 'AVAILABLE';
-        if (slotEndMin > closeMin) {
-          status = 'CLOSED';
-        } else if (bookingRanges.some((b) => b.startMs < eMs && b.endMs > sMs)) {
-          status = 'BOOKED';
-        } else if (closedRanges.some((cp) => cp.startMs < eMs && cp.endMs > sMs)) {
-          status = 'CLOSED';
-        }
-
-        const bookable =
-          status === 'AVAILABLE' && sMs >= minBookableMs && sMs < maxBookableMs;
-
-        slots.push({
-          startTime: minutesToTimeString(min),
-          endTime: minutesToTimeString(slotEndMin),
-          startAt: slotStart.toISOString(),
-          endAt: slotEnd.toISOString(),
-          status,
-          bookable
-        });
-      }
+      const slots = computeDaySlotsForCourt({
+        openTime: court.open_time,
+        closeTime: court.close_time,
+        dateStr,
+        bookingRanges,
+        closedRanges,
+        minBookableMs,
+        maxBookableMs
+      });
 
       days.push({
         date: dateStr,

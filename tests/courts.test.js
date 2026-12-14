@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const { createApp } = require('../server/app');
 const { query, closePool } = require('../server/db');
-const { formatCairoDate, formatCairoTime } = require('../server/utils/cairoTime');
+const { formatCairoDate, formatCairoTime, cairoWallClockToDate } = require('../server/utils/cairoTime');
 
 describe('Phase 4 - Court Discovery & 7-Day Availability Grid (FR-07 to FR-13)', () => {
   const app = createApp();
@@ -21,6 +21,7 @@ describe('Phase 4 - Court Discovery & 7-Day Availability Grid (FR-07 to FR-13)',
   const tempVenueIds = [];
   const tempBookingIds = [];
   const tempReviewIds = [];
+  const tempClosedIds = [];
 
   before(async () => {
     const areasRes = await query(`SELECT id, name FROM areas WHERE name IN ('Nasr City', 'Dokki')`);
@@ -47,6 +48,9 @@ describe('Phase 4 - Court Discovery & 7-Day Availability Grid (FR-07 to FR-13)',
   });
 
   after(async () => {
+    if (tempClosedIds.length > 0) {
+      await query(`DELETE FROM closed_periods WHERE id = ANY($1::int[])`, [tempClosedIds]);
+    }
     if (tempReviewIds.length > 0) {
       await query(`DELETE FROM reviews WHERE id = ANY($1::int[])`, [tempReviewIds]);
     }
@@ -328,5 +332,42 @@ describe('Phase 4 - Court Discovery & 7-Day Availability Grid (FR-07 to FR-13)',
     assert.equal(slot1200.status, 'CLOSED');
     assert.equal(slot1230.status, 'CLOSED');
     assert.equal(slot1300.status, 'AVAILABLE');
+  });
+
+  it('FR-08, FR-10: date filter excludes courts with no AVAILABLE slots on that date, combines with sport, and rejects invalid date with 400 INVALID_DATE', async () => {
+    // Pick a far-future date with no seeded bookings/closed periods
+    const testDate = '2029-05-15';
+
+    // Close Padel Court A for the entire Cairo day
+    const dayStart = cairoWallClockToDate(testDate, 0);
+    const dayEnd = cairoWallClockToDate(testDate, 1440);
+    const closedInsert = await query(
+      `INSERT INTO closed_periods (court_id, start_at, end_at, reason)
+       VALUES ($1, $2, $3, 'Full day event')
+       RETURNING id`,
+      [padelCourtId, dayStart, dayEnd]
+    );
+    tempClosedIds.push(closedInsert.rows[0].id);
+
+    // 1. date filter alone excludes closed Padel Court A but includes available Nile Basketball Court
+    const dateRes = await request(app).get(`/api/courts?date=${testDate}`);
+    assert.equal(dateRes.status, 200);
+    const dateIds = dateRes.body.courts.map((c) => c.id);
+    assert.ok(!dateIds.includes(padelCourtId), 'Closed court must be excluded on that date');
+    assert.ok(dateIds.includes(basketballCourtId), 'Court with availability must be included');
+
+    // 2. Combining date + sport (AND): padel on that date returns empty, basketball returns Nile Basketball Court
+    const combinedPadel = await request(app).get(`/api/courts?date=${testDate}&sport=padel`);
+    assert.equal(combinedPadel.status, 200);
+    assert.ok(!combinedPadel.body.courts.some((c) => c.id === padelCourtId));
+
+    const combinedBball = await request(app).get(`/api/courts?date=${testDate}&sport=basketball`);
+    assert.equal(combinedBball.status, 200);
+    assert.ok(combinedBball.body.courts.some((c) => c.id === basketballCourtId));
+
+    // 3. Invalid date returns 400 INVALID_DATE
+    const badRes = await request(app).get('/api/courts?date=not-a-date');
+    assert.equal(badRes.status, 400);
+    assert.equal(badRes.body.code, 'INVALID_DATE');
   });
 });
