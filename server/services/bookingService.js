@@ -814,6 +814,7 @@ async function getBookingReceipt({ identifier, requester }) {
 module.exports = {
   BookingError,
   calculateQuoteAmounts,
+  assertBusinessTimeRules,
   resolveBookingWindow,
   getBookingQuote,
   createOnlineBooking,

@@ -7,6 +7,7 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "test:jest": "jest tests-jest",
     "migrate": "node db/migrate.js",
     "seed": "node db/seed.js"
   },
@@ -28,6 +29,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
     "supertest": "^7.0.0"
   }
 }
