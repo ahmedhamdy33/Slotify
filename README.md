@@ -93,6 +93,13 @@ Once the server is running, visit:
 - Home page: `http://localhost:3000/`
 - Health endpoint: `http://localhost:3000/api/health`
 
+## Security
+
+- **Helmet & Content Security Policy (CSP):** `helmet` sets standard HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options`, HSTS in HTTPS environments) and enforces a CSP allowing `'self'` scripts/styles, Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`), Chart.js (`cdn.jsdelivr.net`), and images from `'self'`, `data:`, and `https:` with no inline scripts or styles.
+- **Auth Rate Limiting:** `express-rate-limit` limits `POST /api/auth/login`, `POST /api/auth/verify-otp`, and `POST /api/auth/resend-otp` to 10 requests per 15 minutes per IP (respecting `trust proxy = 1` behind Render), returning HTTP `429` (`RATE_LIMIT_EXCEEDED`).
+- **Sessions & Passwords:** Passwords and 6-digit OTPs are hashed with `bcrypt`; sessions use signed `httpOnly`, `sameSite=lax` cookies (`secure` in production).
+- **Error Handling:** Unknown web routes serve a bilingual `404` page (`public/404.html`), and unexpected server errors return friendly bilingual error responses without exposing stack traces.
+
 ## Deployment
 
 Slotify runs as a single Node.js web service plus a PostgreSQL database. These steps target **Render** (free web service) with a free hosted PostgreSQL database (for example Neon, or Render's free PostgreSQL).

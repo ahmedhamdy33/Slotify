@@ -508,6 +508,22 @@
     "REJECTION_REASON_REQUIRED": "A rejection reason (at least 3 characters) is required.",
     "COURT_NOT_PENDING": "Only PENDING courts can be moderated.",
     "EMAIL_SEND_FAILED": "Could not send the verification email right now. If you just registered, your account was created—please use Resend OTP shortly.",
+    "RATE_LIMIT_EXCEEDED": "Too many attempts. Please wait 15 minutes and try again.",
+    "NOT_FOUND": "The requested resource was not found.",
+    "INTERNAL_ERROR": "Something went wrong on our end. Please try again later.",
     "NETWORK_ERROR": "Could not reach the server. Please try again."
+  },
+  "notFound": {
+    "title": "Page not found — Slotify",
+    "heading": "Page not found",
+    "message": "The page you are looking for does not exist or may have been moved.",
+    "homeBtn": "Back to home",
+    "courtsBtn": "Browse courts"
+  },
+  "errorPage": {
+    "title": "Server error — Slotify",
+    "heading": "Something went wrong",
+    "message": "We hit an unexpected server error. Please try again in a moment.",
+    "homeBtn": "Back to home"
   }
 }

@@ -278,3 +278,23 @@ Repository: `ahmedhamdy33/Slotify`
 
 ### Known Issues
 - None.
+
+---
+
+## Phase 11: Hardening — Done
+
+### Files Created / Updated
+- `package.json`, `package-lock.json` (installed `helmet` and `express-rate-limit`)
+- `server/middleware/rateLimit.js` (`createAuthRateLimiter` for login, OTP verify, and OTP resend: 10 attempts per 15 minutes per IP, HTTP 429 `RATE_LIMIT_EXCEEDED`, skipped in test runs unless explicitly enabled)
+- `server/app.js` (configured `helmet` CSP allowing Google Fonts, Chart.js CDN, and `'self'`/`data:`/`https:` images without inline scripts/styles; mounted auth rate limiters; added bilingual `404.html` and friendly `500` handling without stack traces)
+- `public/404.html`, `public/error.html` (bilingual error pages using shared header/footer and i18n)
+- `public/i18n/ar.json`, `public/i18n/en.json` (added `notFound`, `errorPage`, `RATE_LIMIT_EXCEEDED`, `NOT_FOUND`, and `INTERNAL_ERROR` keys)
+- `docs/test-plan.md` (requirement traceability table mapping `FR-xx`/`NFR-xx`/`BR-x` to automated tests plus deferred Future Work list)
+- `README.md` (added **Security** section documenting Helmet CSP and auth rate limiting)
+- `tests/hardening.test.js`, `tests/frontend-shell.test.js` (Phase 11 security header, rate-limit 429, and bilingual error page tests)
+
+### Test Results
+- `npm test`: 72/72 passing across 13 suites.
+
+### Known Issues
+- None.
