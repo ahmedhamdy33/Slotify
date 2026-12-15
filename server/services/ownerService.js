@@ -659,7 +659,10 @@ async function listOwnerBookings(ownerId, { date, status, courtId } = {}) {
       depositStatus: r.deposit_status,
       commissionAmount: roundCurrency(r.commission_amount),
       fineAmount: roundCurrency(r.fine_amount || 0),
-      canMarkNoShow: r.status === 'CONFIRMED' && now.getTime() >= startDate.getTime()
+      // DEFECT-01 fix: COMPLETED here only means end_at has passed (completeFinishedBookings
+      // runs as a side effect of listing), not that the player was confirmed present.
+      canMarkNoShow:
+        (r.status === 'CONFIRMED' || r.status === 'COMPLETED') && now.getTime() >= startDate.getTime()
     };
   });
 }
@@ -694,8 +697,12 @@ async function markBookingNoShow(ownerId, bookingId) {
     if (target.owner_id !== ownerId) {
       throw new BookingError(403, 'FORBIDDEN', 'You do not own this booking’s court');
     }
-    if (target.status !== 'CONFIRMED') {
-      throw new BookingError(400, 'BOOKING_NOT_CONFIRMED', 'Only confirmed bookings can be marked as no-show');
+    // DEFECT-01 fix: completeFinishedBookings() auto-flips a CONFIRMED booking to
+    // COMPLETED purely because end_at has passed (a side effect of merely listing
+    // bookings) -- that is not a claim the player actually showed up, so a
+    // COMPLETED booking must still be eligible for a genuine NO_SHOW report.
+    if (target.status !== 'CONFIRMED' && target.status !== 'COMPLETED') {
+      throw new BookingError(400, 'BOOKING_NOT_CONFIRMED', 'Only confirmed or completed bookings can be marked as no-show');
     }
     if (now.getTime() < new Date(target.start_at).getTime()) {
       throw new BookingError(400, 'BEFORE_START_TIME', 'Cannot mark no-show before the booking start time');
